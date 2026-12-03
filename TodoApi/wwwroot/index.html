@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Todo Lista</title>
+    <style>
+        .selected {
+            background-color: #ffeaa7;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <input id="todoInput" placeholder="Nazwa zadania" />
+    <button id="addBtn" type="button">dodaj</button>
+    <ul id="todoList"></ul>
+    <br>
+    <h3>PATCH</h3>
+    <input id="todoPatchInput" placeholder="Nazwa zadania" />
+    <input type="checkbox" id="patchCheckbox" name="patchDone" value="Done">
+    <label for="patchCheckbox"> isCompleted </label><br>
+    <button id="patchBtn" type="button">zaktualizuj</button>
+    <br>
+    <h3>DELETE</h3>
+    <button id="deleteBtn" type="button">usuń</button>
+    <script type="module">
+const todoList = document.getElementById('todoList');
+const todoInput = document.getElementById('todoInput');
+const addBtn = document.getElementById('addBtn');
+const patchBtn = document.getElementById('patchBtn');
+const todoPatchInput = document.getElementById('todoPatchInput');
+const patchCheckbox = document.getElementById('patchCheckbox');
+const deleteBtn = document.getElementById('deleteBtn');
+let selectedId = null;
+let listItems = [];
+
+async function loadTodos() {
+    const response = await fetch('/todoitems/');
+
+    if (!response.ok) {
+        console.error('Błąd pobierania listy:', response.status);
+        return;
+    }
+
+    const todos = await response.json();
+
+    todoList.innerHTML = '';
+    listItems = [];
+
+    for (const todo of todos) {
+        const li = document.createElement('li');
+        const statusText = todo.isComplete ? '[x]' : '[ ]';
+        li.textContent = `${statusText} ${todo.name}`;
+
+        li.addEventListener('click', () => {
+            selectedId = todo.id;
+            renderSelection();
+        });
+
+        todoList.appendChild(li);
+        listItems.push({ id: todo.id, li });
+    }
+
+    renderSelection();
+}
+
+function renderSelection() {
+    for (const item of listItems) {
+        const isSelected = item.id === selectedId;
+        item.li.classList.toggle('selected', isSelected);
+    }
+}
+
+async function createTodo(name) {
+    const response = await fetch('/todoitems/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            name: name,
+            isComplete: false
+        })
+    });
+
+    if (!response.ok) {
+        console.error('Nie udało się dodać zadania. Status:', response.status);
+        return null;
+    }
+
+    return await response.json();
+}
+
+async function patchTodo(id, name, isCompleted) {
+    const response = await fetch(`/todoitems/${id}`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            name: name,
+            isComplete: isCompleted
+        })
+    });
+
+    if (!response.ok) {
+        console.error('Nie udało się zaktualizować zadania. Status:', response.status);
+        return false;
+    }
+
+    return true;
+}
+
+async function deleteTodo(id) {
+    const response = await fetch(`/todoitems/${id}`, {
+        method: 'DELETE'
+    });
+
+    if (!response.ok) {
+        console.error('Nie udało się usunąć zadania. Status:', response.status);
+        return false;
+    }
+
+    return true;
+}
+
+addBtn.addEventListener('click', async () => {
+    const name = todoInput.value.trim();
+    if (!name) return;
+
+    const created = await createTodo(name);
+    if (!created) return;
+
+    todoInput.value = '';
+    await loadTodos();
+});
+
+patchBtn.addEventListener('click', async () => {
+    if (selectedId == null) return;
+    const rawName = todoPatchInput.value.trim();
+    const name = rawName.length > 0 ? rawName : null;
+    const isCompleted = patchCheckbox.checked;
+
+    const patched = await patchTodo(selectedId, name, isCompleted);
+    if (!patched) return;
+
+    todoPatchInput.value = '';
+    patchCheckbox.checked = false;
+    await loadTodos();
+});
+
+deleteBtn.addEventListener('click', async () => {
+    if (selectedId == null) return;
+
+    const deleted = await deleteTodo(selectedId);
+    if (!deleted) return;
+    selectedId = null;
+    await loadTodos();
+});
+
+await loadTodos();
+    </script>
+</body>
+</html>

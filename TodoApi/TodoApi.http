@@ -1,0 +1,73 @@
+@TodoApi_HostAddress = https://localhost:7239
+
+GET {{TodoApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+POST {{TodoApi_HostAddress}}/todoitems
+Content-Type: application/json
+
+{
+  "name":"feed cat",
+  "isComplete":false
+}
+
+###
+
+GET {{TodoApi_HostAddress}}/todoitems
+
+###
+
+GET {{TodoApi_HostAddress}}/todoitems/complete
+
+###
+
+@id=3
+PUT {{TodoApi_HostAddress}}/todoitems/{{id}}
+Content-Type: application/json
+
+{
+  "name":"walk Jerry",
+  "isComplete": true
+}
+
+###
+
+PATCH {{TodoApi_HostAddress}}/todoitems/{{id}}
+Content-Type: application/json
+
+{
+  "isComplete": true
+}
+
+###
+
+DELETE {{TodoApi_HostAddress}}/todoitems/{{id}}
+
+###
+
+GET {{TodoApi_HostAddress}}/todoitems
+
+###
+
+POST {{TodoApi_HostAddress}}/auth/register
+Content-Type: application/json
+
+{
+  "Username" : "testUser",
+  "Email" : "test@test.pl",
+  "Password" : "password1"
+}
+
+###
+
+POST {{TodoApi_HostAddress}}/auth/login
+Content-Type: application/json
+
+{
+  "Email" : "test@test.pl",
+  "Password" : "password1"
+}
+
+###
