@@ -1,13 +1,10 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.Win32;
 using System.Security.Claims;
 using System.Text;
 using TodoApi.Data;
 using TodoApi.DTOs;
-using TodoApi.Models;
 using TodoApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -79,6 +76,14 @@ groups.MapGet("/", GetUserGroups);
 groups.MapGet("/{id:int}", GetGroupDetails);
 groups.MapPost("/", CreateGroup);
 groups.MapPost("/{id:int}/members", AddGroupMember);
+
+var subtasksGroup = app.MapGroup("/todoitems/{todoId:int}/subtasks")
+    .RequireAuthorization();
+
+subtasksGroup.MapGet("/", GetSubtasks);
+subtasksGroup.MapPost("/", AddSubtask);
+subtasksGroup.MapPatch("/{subtaskId:int}", UpdateSubtask);
+subtasksGroup.MapDelete("/{subtaskId:int}", DeleteSubtask);
 
 app.Run();
 
@@ -247,4 +252,71 @@ static async Task<IResult> AddGroupMember(int id, AddGroupMemberRequest request,
         AddMemberResult.AlreadyMember => TypedResults.Conflict("User is already a member."),
         _ => TypedResults.BadRequest("Unexpected result.")
     };
+}
+
+static async Task<IResult> GetSubtasks(int todoId, ClaimsPrincipal user, ITodoService todoService)
+{
+    if (!TryGetUserId(user, out var userId))
+        return TypedResults.Unauthorized();
+
+    var subtasks = await todoService.GetSubtasksAsync(todoId, userId);
+    return subtasks is not null
+        ? TypedResults.Ok(subtasks)
+        : TypedResults.NotFound();
+}
+
+static async Task<IResult> AddSubtask(
+    int todoId,
+    CreateSubtaskRequest request,
+    ClaimsPrincipal user,
+    ITodoService todoService)
+{
+    if (!TryGetUserId(user, out var userId))
+        return TypedResults.Unauthorized();
+
+    var (result, created) = await todoService.AddSubtaskAsync(todoId, request, userId);
+
+    return result switch
+    {
+        SubtaskResult.NotFound => TypedResults.NotFound(),
+        SubtaskResult.InvalidInput => TypedResults.BadRequest("Invalid subtask data."),
+        SubtaskResult.Success when created is not null =>
+            TypedResults.Created($"/todoitems/{todoId}/subtasks/{created.Id}", created),
+        _ => TypedResults.BadRequest("Unexpected subtask result.")
+    };
+}
+
+static async Task<IResult> UpdateSubtask(
+    int todoId,
+    int subtaskId,
+    UpdateSubtaskRequest request,
+    ClaimsPrincipal user,
+    ITodoService todoService)
+{
+    if (!TryGetUserId(user, out var userId))
+        return TypedResults.Unauthorized();
+
+    var result = await todoService.UpdateSubtaskAsync(todoId, subtaskId, request, userId);
+
+    return result switch
+    {
+        SubtaskResult.NotFound => TypedResults.NotFound(),
+        SubtaskResult.InvalidInput => TypedResults.BadRequest("Invalid subtask data."),
+        SubtaskResult.Success => TypedResults.NoContent(),
+        _ => TypedResults.BadRequest("Unexpected subtask result.")
+    };
+}
+
+static async Task<IResult> DeleteSubtask(
+    int todoId,
+    int subtaskId,
+    ClaimsPrincipal user,
+    ITodoService todoService)
+{
+    if (!TryGetUserId(user, out var userId))
+        return TypedResults.Unauthorized();
+
+    return await todoService.DeleteSubtaskAsync(todoId, subtaskId, userId)
+        ? TypedResults.NoContent()
+        : TypedResults.NotFound();
 }

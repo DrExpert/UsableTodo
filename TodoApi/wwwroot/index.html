@@ -1,163 +1,635 @@
 <!DOCTYPE html>
-<html>
+<html lang="pl">
 <head>
-    <title>Todo Lista</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TodoApi — Panel Testowy</title>
     <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 16px;
+            background: #f5f6fa;
+            color: #2f3640;
+        }
+
+        h1, h2, h3 {
+            margin-top: 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #dcdde1;
+            border-radius: 8px;
+            padding: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        input, select, button {
+            padding: 6px 8px;
+            font-size: 14px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+        }
+
+        button {
+            cursor: pointer;
+            background: #3498db;
+            color: #fff;
+            border-color: #2980b9;
+        }
+
+            button:hover {
+                background: #2980b9;
+            }
+
+            button.secondary {
+                background: #7f8c8d;
+                border-color: #636e72;
+            }
+
+            button.danger {
+                background: #e74c3c;
+                border-color: #c0392b;
+            }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 8px 0;
+            max-height: 260px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+
+        li {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+            li:last-child {
+                border-bottom: none;
+            }
+
+            li:hover {
+                background: #f1f2f6;
+            }
+
         .selected {
-            background-color: #ffeaa7;
-            font-weight: bold;
+            background-color: #ffeaa7 !important;
+            font-weight: 600;
+        }
+
+        .muted {
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+
+        #statusLog {
+            background: #2f3640;
+            color: #f5f6fa;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 16px;
         }
     </style>
 </head>
 <body>
-    <input id="todoInput" placeholder="Nazwa zadania" />
-    <button id="addBtn" type="button">dodaj</button>
-    <ul id="todoList"></ul>
-    <br>
-    <h3>PATCH</h3>
-    <input id="todoPatchInput" placeholder="Nazwa zadania" />
-    <input type="checkbox" id="patchCheckbox" name="patchDone" value="Done">
-    <label for="patchCheckbox"> isCompleted </label><br>
-    <button id="patchBtn" type="button">zaktualizuj</button>
-    <br>
-    <h3>DELETE</h3>
-    <button id="deleteBtn" type="button">usuń</button>
+    <h1>TodoApi — Placeholder UI do testów</h1>
+    <div id="statusLog">Gotowy. Zaloguj się lub zarejestruj, aby pobrać token JWT.</div>
+
+    <div class="grid">
+        <!-- 1. AUTH -->
+        <section class="card">
+            <h2>1. Auth (JWT)</h2>
+            <div class="row">
+                <span id="authStatus" class="muted">Brak tokena</span>
+                <button id="logoutBtn" type="button" class="secondary">Wyloguj</button>
+            </div>
+
+            <h3>Logowanie</h3>
+            <div class="row">
+                <input id="loginEmail" type="email" placeholder="Email" />
+                <input id="loginPassword" type="password" placeholder="Hasło" />
+                <button id="loginBtn" type="button">Zaloguj</button>
+            </div>
+
+            <h3>Rejestracja</h3>
+            <div class="row">
+                <input id="regUsername" placeholder="Nazwa użytkownika" />
+                <input id="regEmail" placeholder="Email" />
+                <input id="regPassword" type="password" placeholder="Hasło" />
+                <button id="registerBtn" type="button">Zarejestruj</button>
+            </div>
+        </section>
+
+        <!-- 2. GRUPY -->
+        <section class="card">
+            <h2>2. Grupy (/todogroups)</h2>
+            <div class="row">
+                <input id="groupNameInput" placeholder="Nazwa nowej grupy" />
+                <button id="createGroupBtn" type="button">Utwórz grupę</button>
+                <button id="refreshGroupsBtn" type="button" class="secondary">Odśwież</button>
+            </div>
+
+            <ul id="groupList"></ul>
+
+            <div id="groupDetailsBox" class="muted">Kliknij grupę powyżej, aby zobaczyć szczegóły i dodać członka.</div>
+            <div id="addMemberBox" style="display:none; margin-top:8px;">
+                <div class="row">
+                    <input id="memberIdentifierInput" placeholder="Email lub username członka" />
+                    <button id="addMemberBtn" type="button">Dodaj członka</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ZADANIA -->
+        <section class="card">
+            <h2>3. Zadania (/todoitems)</h2>
+            <div class="row">
+                <input id="todoInput" placeholder="Nazwa zadania" />
+                <select id="todoGroupSelect">
+                    <option value="">Prywatne (bez grupy)</option>
+                </select>
+            </div>
+            <div class="row">
+                <label class="muted">Od: <input id="todoStartDate" type="date" /></label>
+                <label class="muted">Do: <input id="todoDueDate" type="date" /></label>
+                <button id="addBtn" type="button">Dodaj</button>
+                <button id="refreshTodosBtn" type="button" class="secondary">Odśwież</button>
+            </div>
+
+            <ul id="todoList"></ul>
+
+            <h3>PATCH zaznaczonego zadania</h3>
+            <div class="row">
+                <input id="todoPatchInput" placeholder="Nowa nazwa (opcjonalnie)" />
+                <label><input type="checkbox" id="patchCheckbox" /> Ukończone</label>
+            </div>
+            <div class="row">
+                <label class="muted">Od: <input id="patchStartDate" type="date" /></label>
+                <label class="muted">Do: <input id="patchDueDate" type="date" /></label>
+                <label><input type="checkbox" id="patchClearDates" /> Wyczyść daty</label>
+            </div>
+            <div class="row">
+                <button id="patchBtn" type="button">Zaktualizuj (PATCH)</button>
+                <button id="deleteBtn" type="button" class="danger">Usuń zadanie</button>
+            </div>
+        </section>
+
+        <!-- 4. SUBTASKI -->
+        <section class="card">
+            <h2>4. Subtaski zadania</h2>
+            <div id="subtasksHeader" class="muted">Zaznacz zadanie na liście po lewej, aby zarządzać podzadaniami.</div>
+
+            <div id="subtasksControls" style="display:none; margin-top:8px;">
+                <div class="row">
+                    <input id="subtaskInput" placeholder="Tytuł podzadania" />
+                    <button id="addSubtaskBtn" type="button">Dodaj subtask</button>
+                </div>
+                <ul id="subtaskList"></ul>
+            </div>
+        </section>
+    </div>
+
     <script type="module">
-const todoList = document.getElementById('todoList');
-const todoInput = document.getElementById('todoInput');
-const addBtn = document.getElementById('addBtn');
-const patchBtn = document.getElementById('patchBtn');
-const todoPatchInput = document.getElementById('todoPatchInput');
-const patchCheckbox = document.getElementById('patchCheckbox');
-const deleteBtn = document.getElementById('deleteBtn');
-let selectedId = null;
-let listItems = [];
+                const TOKEN_KEY = 'todoapi_jwt';
+                let token = localStorage.getItem(TOKEN_KEY) || '';
+                let selectedTodoId = null;
+                let selectedGroupId = null;
+                let cachedTodos = [];
+                let cachedGroups = [];
 
-async function loadTodos() {
-    const response = await fetch('/todoitems/');
+                const statusLog = document.getElementById('statusLog');
+                const authStatus = document.getElementById('authStatus');
 
-    if (!response.ok) {
-        console.error('Błąd pobierania listy:', response.status);
-        return;
-    }
+                function log(msg, payload = null) {
+                    const time = new Date().toLocaleTimeString();
+                    const extra = payload ? `\n${JSON.stringify(payload, null, 2)}` : '';
+                    statusLog.textContent = `[${time}] ${msg}${extra}`;
+                }
 
-    const todos = await response.json();
+                function updateAuthUI() {
+                    authStatus.textContent = token
+                        ? `Zalogowano (token: ${token.slice(0, 18)}...)`
+                        : 'Brak tokena (niezalogowany)';
+                }
 
-    todoList.innerHTML = '';
-    listItems = [];
+                async function apiFetch(url, options = {}) {
+                    const headers = { ...(options.headers || {}) };
+                    if (options.body && !headers['Content-Type']) {
+                        headers['Content-Type'] = 'application/json';
+                    }
+                    if (token) {
+                        headers['Authorization'] = `Bearer ${token}`;
+                    }
 
-    for (const todo of todos) {
-        const li = document.createElement('li');
-        const statusText = todo.isComplete ? '[x]' : '[ ]';
-        li.textContent = `${statusText} ${todo.name}`;
+                    const response = await fetch(url, { ...options, headers });
+                    const text = await response.text();
+                    let data = null;
+                    try { data = text ? JSON.parse(text) : null; } catch { data = text; }
 
-        li.addEventListener('click', () => {
-            selectedId = todo.id;
-            renderSelection();
-        });
+                    if (!response.ok) {
+                        log(`Błąd ${response.status} dla ${options.method || 'GET'} ${url}`, data);
+                    }
+                    return { ok: response.ok, status: response.status, data };
+                }
 
-        todoList.appendChild(li);
-        listItems.push({ id: todo.id, li });
-    }
+                // ================= AUTH =================
+                document.getElementById('registerBtn').addEventListener('click', async () => {
+                    const username = document.getElementById('regUsername').value.trim();
+                    const email = document.getElementById('regEmail').value.trim();
+                    const password = document.getElementById('regPassword').value;
 
-    renderSelection();
-}
+                    const res = await apiFetch('/auth/register', {
+                        method: 'POST',
+                        body: JSON.stringify({ username, email, password })
+                    });
 
-function renderSelection() {
-    for (const item of listItems) {
-        const isSelected = item.id === selectedId;
-        item.li.classList.toggle('selected', isSelected);
-    }
-}
+                    if (res.ok && res.data?.token) {
+                        token = res.data.token;
+                        localStorage.setItem(TOKEN_KEY, token);
+                        updateAuthUI();
+                        log('Zarejestrowano i zalogowano pomyślnie.', res.data);
+                        await refreshAll();
+                    }
+                });
 
-async function createTodo(name) {
-    const response = await fetch('/todoitems/', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            name: name,
-            isComplete: false
-        })
-    });
+                document.getElementById('loginBtn').addEventListener('click', async () => {
+                    const email = document.getElementById('loginEmail').value.trim();
+                    const password = document.getElementById('loginPassword').value;
 
-    if (!response.ok) {
-        console.error('Nie udało się dodać zadania. Status:', response.status);
-        return null;
-    }
+                    const res = await apiFetch('/auth/login', {
+                        method: 'POST',
+                        body: JSON.stringify({ email, password })
+                    });
 
-    return await response.json();
-}
+                    if (res.ok && res.data?.token) {
+                        token = res.data.token;
+                        localStorage.setItem(TOKEN_KEY, token);
+                        updateAuthUI();
+                        log('Zalogowano pomyślnie.', res.data);
+                        await refreshAll();
+                    }
+                });
 
-async function patchTodo(id, name, isCompleted) {
-    const response = await fetch(`/todoitems/${id}`, {
-        method: 'PATCH',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            name: name,
-            isComplete: isCompleted
-        })
-    });
+                document.getElementById('logoutBtn').addEventListener('click', () => {
+                    token = '';
+                    localStorage.removeItem(TOKEN_KEY);
+                    selectedTodoId = null;
+                    selectedGroupId = null;
+                    updateAuthUI();
+                    document.getElementById('todoList').innerHTML = '';
+                    document.getElementById('groupList').innerHTML = '';
+                    document.getElementById('subtasksControls').style.display = 'none';
+                    log('Wylogowano.');
+                });
 
-    if (!response.ok) {
-        console.error('Nie udało się zaktualizować zadania. Status:', response.status);
-        return false;
-    }
+                // ================= GRUPY =================
+                async function loadGroups() {
+                    if (!token) return;
+                    const res = await apiFetch('/todogroups/');
+                    if (!res.ok) return;
 
-    return true;
-}
+                    cachedGroups = res.data || [];
+                    const groupList = document.getElementById('groupList');
+                    const groupSelect = document.getElementById('todoGroupSelect');
 
-async function deleteTodo(id) {
-    const response = await fetch(`/todoitems/${id}`, {
-        method: 'DELETE'
-    });
+                    groupList.innerHTML = '';
+                    groupSelect.innerHTML = '<option value="">Prywatne (bez grupy)</option>';
 
-    if (!response.ok) {
-        console.error('Nie udało się usunąć zadania. Status:', response.status);
-        return false;
-    }
+                    for (const g of cachedGroups) {
+                        const li = document.createElement('li');
+                        li.textContent = `#${g.id} ${g.name}`;
+                        if (g.id === selectedGroupId) li.classList.add('selected');
 
-    return true;
-}
+                        li.addEventListener('click', async () => {
+                            selectedGroupId = g.id;
+                            await loadGroups();
+                            await loadGroupDetails(g.id);
+                        });
+                        groupList.appendChild(li);
 
-addBtn.addEventListener('click', async () => {
-    const name = todoInput.value.trim();
-    if (!name) return;
+                        const opt = document.createElement('option');
+                        opt.value = g.id;
+                        opt.textContent = `Grupa: ${g.name} (#${g.id})`;
+                        groupSelect.appendChild(opt);
+                    }
+                }
 
-    const created = await createTodo(name);
-    if (!created) return;
+                async function loadGroupDetails(groupId) {
+                    const res = await apiFetch(`/todogroups/${groupId}`);
+                    const box = document.getElementById('groupDetailsBox');
+                    const addBox = document.getElementById('addMemberBox');
 
-    todoInput.value = '';
-    await loadTodos();
-});
+                    if (!res.ok || !res.data) {
+                        box.textContent = 'Nie udało się pobrać szczegółów grupy.';
+                        addBox.style.display = 'none';
+                        return;
+                    }
 
-patchBtn.addEventListener('click', async () => {
-    if (selectedId == null) return;
-    const rawName = todoPatchInput.value.trim();
-    const name = rawName.length > 0 ? rawName : null;
-    const isCompleted = patchCheckbox.checked;
+                    addBox.style.display = 'block';
+                    const members = (res.data.members || [])
+                        .map(m => `${m.username || m.email || m.userId} (${m.role || 'member'})`)
+                        .join(', ');
 
-    const patched = await patchTodo(selectedId, name, isCompleted);
-    if (!patched) return;
+                    box.innerHTML = `<strong>${res.data.name}</strong><br>Członkowie: ${members || 'brak danych'}`;
+                }
 
-    todoPatchInput.value = '';
-    patchCheckbox.checked = false;
-    await loadTodos();
-});
+                document.getElementById('createGroupBtn').addEventListener('click', async () => {
+                    const name = document.getElementById('groupNameInput').value.trim();
+                    if (!name) return;
 
-deleteBtn.addEventListener('click', async () => {
-    if (selectedId == null) return;
+                    const res = await apiFetch('/todogroups/', {
+                        method: 'POST',
+                        body: JSON.stringify({ name })
+                    });
 
-    const deleted = await deleteTodo(selectedId);
-    if (!deleted) return;
-    selectedId = null;
-    await loadTodos();
-});
+                    if (res.ok) {
+                        document.getElementById('groupNameInput').value = '';
+                        log('Utworzono grupę.', res.data);
+                        await loadGroups();
+                    }
+                });
 
-await loadTodos();
+                document.getElementById('addMemberBtn').addEventListener('click', async () => {
+                    if (!selectedGroupId) return;
+                    const raw = document.getElementById('memberIdentifierInput').value.trim();
+                    if (!raw) return;
+
+                    // Wysyłamy uniwersalne klucze na wypadek kształtu AddGroupMemberRequest
+                    const payload = raw.includes('@')
+                        ? { email: raw, usernameOrEmail: raw }
+                        : { username: raw, usernameOrEmail: raw };
+
+                    const res = await apiFetch(`/todogroups/${selectedGroupId}/members`, {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (res.ok) {
+                        document.getElementById('memberIdentifierInput').value = '';
+                        log('Dodano członka do grupy.');
+                        await loadGroupDetails(selectedGroupId);
+                    }
+                });
+
+                document.getElementById('refreshGroupsBtn').addEventListener('click', loadGroups);
+
+                // ================= ZADANIA =================
+                async function loadTodos() {
+                    if (!token) return;
+                    const res = await apiFetch('/todoitems/');
+                    if (!res.ok) return;
+
+                    cachedTodos = res.data || [];
+                    const todoList = document.getElementById('todoList');
+                    todoList.innerHTML = '';
+
+                    for (const todo of cachedTodos) {
+                        const li = document.createElement('li');
+                        if (todo.id === selectedTodoId) li.classList.add('selected');
+
+                        const statusText = todo.isComplete ? '[x]' : '[ ]';
+                        const groupTag = todo.todoGroupId ? ` [Grupa #${todo.todoGroupId}]` : '';
+                        const dateTag = (todo.startDate || todo.dueDate)
+                            ? ` (${todo.startDate || '...'} -> ${todo.dueDate || '...'})`
+                            : '';
+                        const subCount = typeof todo.totalSubtasks === 'number'
+                            ? ` [${todo.completedSubtasks ?? 0}/${todo.totalSubtasks}]`
+                            : '';
+
+                        li.textContent = `${statusText} ${todo.name}${groupTag}${dateTag}${subCount}`;
+
+                        li.addEventListener('click', async () => {
+                            selectedTodoId = todo.id;
+                            document.getElementById('patchCheckbox').checked = !!todo.isComplete;
+                            await loadTodos();
+                            await loadSubtasks(todo.id);
+                        });
+
+                        todoList.appendChild(li);
+                    }
+
+                    if (selectedTodoId && !cachedTodos.some(t => t.id === selectedTodoId)) {
+                        selectedTodoId = null;
+                        document.getElementById('subtasksControls').style.display = 'none';
+                        document.getElementById('subtasksHeader').textContent = 'Zaznacz zadanie na liście po lewej.';
+                    }
+                }
+
+                document.getElementById('addBtn').addEventListener('click', async () => {
+                    const name = document.getElementById('todoInput').value.trim();
+                    if (!name) return;
+
+                    const groupVal = document.getElementById('todoGroupSelect').value;
+                    const startDate = document.getElementById('todoStartDate').value || null;
+                    const dueDate = document.getElementById('todoDueDate').value || null;
+
+                    const res = await apiFetch('/todoitems/', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            name,
+                            isComplete: false,
+                            todoGroupId: groupVal ? Number(groupVal) : null,
+                            startDate,
+                            dueDate
+                        })
+                    });
+
+                    if (res.ok) {
+                        document.getElementById('todoInput').value = '';
+                        document.getElementById('todoStartDate').value = '';
+                        document.getElementById('todoDueDate').value = '';
+                        log('Dodano zadanie.', res.data);
+                        await loadTodos();
+                    }
+                });
+
+                document.getElementById('patchBtn').addEventListener('click', async () => {
+                    if (!selectedTodoId) return;
+
+                    const rawName = document.getElementById('todoPatchInput').value.trim();
+                    const isComplete = document.getElementById('patchCheckbox').checked;
+                    const startDate = document.getElementById('patchStartDate').value || null;
+                    const dueDate = document.getElementById('patchDueDate').value || null;
+                    const clearDates = document.getElementById('patchClearDates').checked;
+
+                    const res = await apiFetch(`/todoitems/${selectedTodoId}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({
+                            name: rawName.length > 0 ? rawName : null,
+                            isComplete,
+                            startDate,
+                            dueDate,
+                            clearDates
+                        })
+                    });
+
+                    if (res.ok) {
+                        document.getElementById('todoPatchInput').value = '';
+                        document.getElementById('patchStartDate').value = '';
+                        document.getElementById('patchDueDate').value = '';
+                        document.getElementById('patchClearDates').checked = false;
+                        log(`Zaktualizowano zadanie #${selectedTodoId}.`);
+                        await loadTodos();
+                    }
+                });
+
+                document.getElementById('deleteBtn').addEventListener('click', async () => {
+                    if (!selectedTodoId) return;
+
+                    const res = await apiFetch(`/todoitems/${selectedTodoId}`, { method: 'DELETE' });
+                    if (res.ok) {
+                        log(`Usunięto zadanie #${selectedTodoId}.`);
+                        selectedTodoId = null;
+                        document.getElementById('subtasksControls').style.display = 'none';
+                        await loadTodos();
+                    }
+                });
+
+                document.getElementById('refreshTodosBtn').addEventListener('click', loadTodos);
+
+                // ================= SUBTASKI =================
+                async function loadSubtasks(todoId) {
+                    const header = document.getElementById('subtasksHeader');
+                    const controls = document.getElementById('subtasksControls');
+                    const list = document.getElementById('subtaskList');
+
+                    const todo = cachedTodos.find(t => t.id === todoId);
+                    header.textContent = todo
+                        ? `Podzadania dla: #${todo.id} "${todo.name}"`
+                        : `Podzadania dla zadania #${todoId}`;
+                    controls.style.display = 'block';
+
+                    const res = await apiFetch(`/todoitems/${todoId}/subtasks`);
+                    if (!res.ok) return;
+
+                    list.innerHTML = '';
+                    for (const sub of res.data || []) {
+                        const li = document.createElement('li');
+
+                        const left = document.createElement('div');
+                        const cb = document.createElement('input');
+                        cb.type = 'checkbox';
+                        cb.checked = !!sub.isCompleted;
+                        cb.addEventListener('change', async (e) => {
+                            e.stopPropagation();
+                            await patchSubtask(todoId, sub.id, { isCompleted: cb.checked });
+                        });
+
+                        const titleSpan = document.createElement('span');
+                        titleSpan.textContent = ` ${sub.title} (order: ${sub.sortOrder})`;
+                        if (sub.isCompleted) titleSpan.style.textDecoration = 'line-through';
+
+                        left.appendChild(cb);
+                        left.appendChild(titleSpan);
+
+                        const actions = document.createElement('div');
+                        actions.className = 'row';
+                        actions.style.marginBottom = '0';
+
+                        const renameBtn = document.createElement('button');
+                        renameBtn.type = 'button';
+                        renameBtn.className = 'secondary';
+                        renameBtn.textContent = 'Edytuj';
+                        renameBtn.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            const nextTitle = prompt('Nowy tytuł podzadania:', sub.title);
+                            if (nextTitle && nextTitle.trim()) {
+                                await patchSubtask(todoId, sub.id, { title: nextTitle.trim() });
+                            }
+                        });
+
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'danger';
+                        delBtn.textContent = 'X';
+                        delBtn.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            const delRes = await apiFetch(`/todoitems/${todoId}/subtasks/${sub.id}`, {
+                                method: 'DELETE'
+                            });
+                            if (delRes.ok) {
+                                log(`Usunięto subtask #${sub.id}.`);
+                                await loadSubtasks(todoId);
+                                await loadTodos();
+                            }
+                        });
+
+                        actions.appendChild(renameBtn);
+                        actions.appendChild(delBtn);
+
+                        li.appendChild(left);
+                        li.appendChild(actions);
+                        list.appendChild(li);
+                    }
+                }
+
+                async function patchSubtask(todoId, subtaskId, body) {
+                    const res = await apiFetch(`/todoitems/${todoId}/subtasks/${subtaskId}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify(body)
+                    });
+                    if (res.ok) {
+                        log(`Zaktualizowano subtask #${subtaskId}.`);
+                        await loadSubtasks(todoId);
+                        await loadTodos();
+                    }
+                }
+
+                document.getElementById('addSubtaskBtn').addEventListener('click', async () => {
+                    if (!selectedTodoId) return;
+                    const title = document.getElementById('subtaskInput').value.trim();
+                    if (!title) return;
+
+                    const res = await apiFetch(`/todoitems/${selectedTodoId}/subtasks`, {
+                        method: 'POST',
+                        body: JSON.stringify({ title })
+                    });
+
+                    if (res.ok) {
+                        document.getElementById('subtaskInput').value = '';
+                        log('Dodano subtask.', res.data);
+                        await loadSubtasks(selectedTodoId);
+                        await loadTodos();
+                    }
+                });
+
+                async function refreshAll() {
+                    await loadGroups();
+                    await loadTodos();
+                }
+
+                updateAuthUI();
+                if (token) {
+                    await refreshAll();
+                }
     </script>
 </body>
 </html>

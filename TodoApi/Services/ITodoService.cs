@@ -9,6 +9,13 @@ namespace TodoApi.Services
         InvalidInput
     }
 
+    public enum SubtaskResult
+    {
+        Success,
+        NotFound,
+        InvalidInput
+    }
+
     public sealed record CreateTodoResult(TodoItemDTO? Item, string? Error)
     {
         public static CreateTodoResult Success(TodoItemDTO item) => new(item, null);
@@ -24,5 +31,17 @@ namespace TodoApi.Services
         Task<UpdateResult> PutTodoAsync(int id, TodoItemDTO inputTodo, int userId);
         Task<UpdateResult> PatchTodoAsync(int id, TodoPatchDTO inputTodo, int userId);
         Task<bool> DeleteTodoAsync(int id, int userId);
+
+        Task<List<TodoSubtaskDTO>?> GetSubtasksAsync(int todoId, int userId);
+        Task<(SubtaskResult Result, TodoSubtaskDTO? Subtask)> AddSubtaskAsync(
+        int todoId,
+        CreateSubtaskRequest request,
+        int userId);
+        Task<SubtaskResult> UpdateSubtaskAsync(
+            int todoId,
+            int subtaskId,
+            UpdateSubtaskRequest request,
+            int userId);
+        Task<bool> DeleteSubtaskAsync(int todoId, int subtaskId, int userId);
     }
 }

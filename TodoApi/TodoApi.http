@@ -6,16 +6,19 @@ Accept: application/json
 ###
 
 POST {{TodoApi_HostAddress}}/todoitems
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJzdWIiOiIxIiwiZW1haWwiOiJ0ZXN0QHRlc3QucGwiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoidGVzdFVzZXIiLCJleHAiOjE3OTYyNTY1MDEsImlzcyI6IlRvZG9BcGkiLCJhdWQiOiJUb2RvQXBpVXNlcnMifQ.QjwprUpNkGFb290rT1SO_xatHx2-f-XZ6oMe7BP7ezc
 Content-Type: application/json
 
 {
-  "name":"feed cat",
-  "isComplete":false
+  "name":"feed dog",
+  "isComplete":false,
+  "todoGroupId": null
 }
 
 ###
 
 GET {{TodoApi_HostAddress}}/todoitems
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjIiLCJzdWIiOiIyIiwiZW1haWwiOiJ0ZXN0MUB0ZXN0LnBsIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6InRlc3RVc2VyMSIsImV4cCI6MTc5NjI1Njk5NCwiaXNzIjoiVG9kb0FwaSIsImF1ZCI6IlRvZG9BcGlVc2VycyJ9.ZaEwE9X0f63GSI0SQ8E1LOE4SgZwKLryGzGdHHui49k
 
 ###
 
@@ -55,8 +58,8 @@ POST {{TodoApi_HostAddress}}/auth/register
 Content-Type: application/json
 
 {
-  "Username" : "testUser",
-  "Email" : "test@test.pl",
+  "Username" : "testUser1",
+  "Email" : "test1@test.pl",
   "Password" : "password1"
 }
 
@@ -66,8 +69,28 @@ POST {{TodoApi_HostAddress}}/auth/login
 Content-Type: application/json
 
 {
-  "Email" : "test@test.pl",
+  "Email" : "test1@test.pl",
   "Password" : "password1"
+}
+
+###
+
+POST {{TodoApi_HostAddress}}/todogroups
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJzdWIiOiIxIiwiZW1haWwiOiJ0ZXN0QHRlc3QucGwiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoidGVzdFVzZXIiLCJleHAiOjE3OTYyNTY1MDEsImlzcyI6IlRvZG9BcGkiLCJhdWQiOiJUb2RvQXBpVXNlcnMifQ.QjwprUpNkGFb290rT1SO_xatHx2-f-XZ6oMe7BP7ezc
+Content-Type: application/json
+
+{
+  "name": "Dom i zakupy"
+}
+
+###
+
+POST {{TodoApi_HostAddress}}/todogroups/1/members?id={{id}}
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJzdWIiOiIxIiwiZW1haWwiOiJ0ZXN0QHRlc3QucGwiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoidGVzdFVzZXIiLCJleHAiOjE3OTYyNTY1MDEsImlzcyI6IlRvZG9BcGkiLCJhdWQiOiJUb2RvQXBpVXNlcnMifQ.QjwprUpNkGFb290rT1SO_xatHx2-f-XZ6oMe7BP7ezc
+Content-Type: application/json
+
+{
+  "Email" : "test1@test.pl"
 }
 
 ###
