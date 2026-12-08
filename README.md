@@ -84,7 +84,7 @@ sequenceDiagram
     Invitee->>UI: Submit username, email and password
     UI->>API: POST /auth/invitations/accept with CSRF token
     API->>DB: Verify invitation and create the member account
-    API-->>Invitee: Account created; sign in to start a session
+    API-->>Invitee: Account created. Sign in to start a session.
 ```
 
 ### Recurring tasks and history
