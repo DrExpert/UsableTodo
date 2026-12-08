@@ -60,13 +60,13 @@ The first administrator is created from local configuration when the database ha
 ```mermaid
 sequenceDiagram
     actor Admin
+    actor Invitee
     participant UI as Browser UI
     participant API as TodoApi
     participant DB as SQLite
     participant Queue as In-memory mail queue
     participant Worker as Email worker
     participant SMTP as Optional SMTP server
-    actor Invitee
 
     Admin->>UI: Create invitation
     UI->>API: POST /admin/invitations
