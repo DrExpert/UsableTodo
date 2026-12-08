@@ -59,8 +59,8 @@ The first administrator is created from local configuration when the database ha
 
 ```mermaid
 sequenceDiagram
-    actor Admin
-    actor Invitee
+    participant Admin as Administrator
+    participant Invitee
     participant UI as Browser UI
     participant API as TodoApi
     participant DB as SQLite
@@ -83,7 +83,7 @@ sequenceDiagram
     UI->>UI: Read token from URL fragment and clear browser history
     Invitee->>UI: Submit username, email and password
     UI->>API: POST /auth/invitations/accept with CSRF token
-    API->>DB: Verify and atomically consume invitation; create member
+    API->>DB: Verify invitation and create the member account
     API-->>Invitee: Account created; sign in to start a session
 ```
 
