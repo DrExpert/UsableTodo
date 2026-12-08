@@ -1,635 +1,137 @@
-<!DOCTYPE html>
-<html lang="pl">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TodoApi — Panel Testowy</title>
-    <style>
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            margin: 16px;
-            background: #f5f6fa;
-            color: #2f3640;
-        }
-
-        h1, h2, h3 {
-            margin-top: 0;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 16px;
-            align-items: start;
-        }
-
-        .card {
-            background: #fff;
-            border: 1px solid #dcdde1;
-            border-radius: 8px;
-            padding: 14px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        }
-
-        .row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 8px;
-            align-items: center;
-        }
-
-        input, select, button {
-            padding: 6px 8px;
-            font-size: 14px;
-            border: 1px solid #bdc3c7;
-            border-radius: 4px;
-        }
-
-        button {
-            cursor: pointer;
-            background: #3498db;
-            color: #fff;
-            border-color: #2980b9;
-        }
-
-            button:hover {
-                background: #2980b9;
-            }
-
-            button.secondary {
-                background: #7f8c8d;
-                border-color: #636e72;
-            }
-
-            button.danger {
-                background: #e74c3c;
-                border-color: #c0392b;
-            }
-
-        ul {
-            list-style: none;
-            padding: 0;
-            margin: 8px 0;
-            max-height: 260px;
-            overflow-y: auto;
-            border: 1px solid #eee;
-            border-radius: 4px;
-        }
-
-        li {
-            padding: 8px;
-            border-bottom: 1px solid #eee;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-
-            li:last-child {
-                border-bottom: none;
-            }
-
-            li:hover {
-                background: #f1f2f6;
-            }
-
-        .selected {
-            background-color: #ffeaa7 !important;
-            font-weight: 600;
-        }
-
-        .muted {
-            color: #7f8c8d;
-            font-size: 12px;
-        }
-
-        #statusLog {
-            background: #2f3640;
-            color: #f5f6fa;
-            padding: 10px;
-            border-radius: 6px;
-            font-family: monospace;
-            font-size: 12px;
-            white-space: pre-wrap;
-            max-height: 150px;
-            overflow-y: auto;
-            margin-bottom: 16px;
-        }
-    </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f6f7fb" />
+  <title>UsableTodo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
-    <h1>TodoApi — Placeholder UI do testów</h1>
-    <div id="statusLog">Gotowy. Zaloguj się lub zarejestruj, aby pobrać token JWT.</div>
-
-    <div class="grid">
-        <!-- 1. AUTH -->
-        <section class="card">
-            <h2>1. Auth (JWT)</h2>
-            <div class="row">
-                <span id="authStatus" class="muted">Brak tokena</span>
-                <button id="logoutBtn" type="button" class="secondary">Wyloguj</button>
-            </div>
-
-            <h3>Logowanie</h3>
-            <div class="row">
-                <input id="loginEmail" type="email" placeholder="Email" />
-                <input id="loginPassword" type="password" placeholder="Hasło" />
-                <button id="loginBtn" type="button">Zaloguj</button>
-            </div>
-
-            <h3>Rejestracja</h3>
-            <div class="row">
-                <input id="regUsername" placeholder="Nazwa użytkownika" />
-                <input id="regEmail" placeholder="Email" />
-                <input id="regPassword" type="password" placeholder="Hasło" />
-                <button id="registerBtn" type="button">Zarejestruj</button>
-            </div>
-        </section>
-
-        <!-- 2. GRUPY -->
-        <section class="card">
-            <h2>2. Grupy (/todogroups)</h2>
-            <div class="row">
-                <input id="groupNameInput" placeholder="Nazwa nowej grupy" />
-                <button id="createGroupBtn" type="button">Utwórz grupę</button>
-                <button id="refreshGroupsBtn" type="button" class="secondary">Odśwież</button>
-            </div>
-
-            <ul id="groupList"></ul>
-
-            <div id="groupDetailsBox" class="muted">Kliknij grupę powyżej, aby zobaczyć szczegóły i dodać członka.</div>
-            <div id="addMemberBox" style="display:none; margin-top:8px;">
-                <div class="row">
-                    <input id="memberIdentifierInput" placeholder="Email lub username członka" />
-                    <button id="addMemberBtn" type="button">Dodaj członka</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. ZADANIA -->
-        <section class="card">
-            <h2>3. Zadania (/todoitems)</h2>
-            <div class="row">
-                <input id="todoInput" placeholder="Nazwa zadania" />
-                <select id="todoGroupSelect">
-                    <option value="">Prywatne (bez grupy)</option>
-                </select>
-            </div>
-            <div class="row">
-                <label class="muted">Od: <input id="todoStartDate" type="date" /></label>
-                <label class="muted">Do: <input id="todoDueDate" type="date" /></label>
-                <button id="addBtn" type="button">Dodaj</button>
-                <button id="refreshTodosBtn" type="button" class="secondary">Odśwież</button>
-            </div>
-
-            <ul id="todoList"></ul>
-
-            <h3>PATCH zaznaczonego zadania</h3>
-            <div class="row">
-                <input id="todoPatchInput" placeholder="Nowa nazwa (opcjonalnie)" />
-                <label><input type="checkbox" id="patchCheckbox" /> Ukończone</label>
-            </div>
-            <div class="row">
-                <label class="muted">Od: <input id="patchStartDate" type="date" /></label>
-                <label class="muted">Do: <input id="patchDueDate" type="date" /></label>
-                <label><input type="checkbox" id="patchClearDates" /> Wyczyść daty</label>
-            </div>
-            <div class="row">
-                <button id="patchBtn" type="button">Zaktualizuj (PATCH)</button>
-                <button id="deleteBtn" type="button" class="danger">Usuń zadanie</button>
-            </div>
-        </section>
-
-        <!-- 4. SUBTASKI -->
-        <section class="card">
-            <h2>4. Subtaski zadania</h2>
-            <div id="subtasksHeader" class="muted">Zaznacz zadanie na liście po lewej, aby zarządzać podzadaniami.</div>
-
-            <div id="subtasksControls" style="display:none; margin-top:8px;">
-                <div class="row">
-                    <input id="subtaskInput" placeholder="Tytuł podzadania" />
-                    <button id="addSubtaskBtn" type="button">Dodaj subtask</button>
-                </div>
-                <ul id="subtaskList"></ul>
-            </div>
-        </section>
+  <div id="authView" class="auth-shell">
+    <div class="auth-preferences">
+      <label class="sr-only" for="authLanguage">Language</label>
+      <select id="authLanguage" class="select-quiet" aria-label="Language">
+        <option value="pl">PL</option><option value="en">EN</option>
+      </select>
+      <button id="authTheme" class="icon-button" type="button" aria-label="Change theme">☾</button>
     </div>
-
-    <script type="module">
-                const TOKEN_KEY = 'todoapi_jwt';
-                let token = localStorage.getItem(TOKEN_KEY) || '';
-                let selectedTodoId = null;
-                let selectedGroupId = null;
-                let cachedTodos = [];
-                let cachedGroups = [];
-
-                const statusLog = document.getElementById('statusLog');
-                const authStatus = document.getElementById('authStatus');
-
-                function log(msg, payload = null) {
-                    const time = new Date().toLocaleTimeString();
-                    const extra = payload ? `\n${JSON.stringify(payload, null, 2)}` : '';
-                    statusLog.textContent = `[${time}] ${msg}${extra}`;
-                }
-
-                function updateAuthUI() {
-                    authStatus.textContent = token
-                        ? `Zalogowano (token: ${token.slice(0, 18)}...)`
-                        : 'Brak tokena (niezalogowany)';
-                }
-
-                async function apiFetch(url, options = {}) {
-                    const headers = { ...(options.headers || {}) };
-                    if (options.body && !headers['Content-Type']) {
-                        headers['Content-Type'] = 'application/json';
-                    }
-                    if (token) {
-                        headers['Authorization'] = `Bearer ${token}`;
-                    }
-
-                    const response = await fetch(url, { ...options, headers });
-                    const text = await response.text();
-                    let data = null;
-                    try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-
-                    if (!response.ok) {
-                        log(`Błąd ${response.status} dla ${options.method || 'GET'} ${url}`, data);
-                    }
-                    return { ok: response.ok, status: response.status, data };
-                }
-
-                // ================= AUTH =================
-                document.getElementById('registerBtn').addEventListener('click', async () => {
-                    const username = document.getElementById('regUsername').value.trim();
-                    const email = document.getElementById('regEmail').value.trim();
-                    const password = document.getElementById('regPassword').value;
-
-                    const res = await apiFetch('/auth/register', {
-                        method: 'POST',
-                        body: JSON.stringify({ username, email, password })
-                    });
-
-                    if (res.ok && res.data?.token) {
-                        token = res.data.token;
-                        localStorage.setItem(TOKEN_KEY, token);
-                        updateAuthUI();
-                        log('Zarejestrowano i zalogowano pomyślnie.', res.data);
-                        await refreshAll();
-                    }
-                });
-
-                document.getElementById('loginBtn').addEventListener('click', async () => {
-                    const email = document.getElementById('loginEmail').value.trim();
-                    const password = document.getElementById('loginPassword').value;
-
-                    const res = await apiFetch('/auth/login', {
-                        method: 'POST',
-                        body: JSON.stringify({ email, password })
-                    });
-
-                    if (res.ok && res.data?.token) {
-                        token = res.data.token;
-                        localStorage.setItem(TOKEN_KEY, token);
-                        updateAuthUI();
-                        log('Zalogowano pomyślnie.', res.data);
-                        await refreshAll();
-                    }
-                });
-
-                document.getElementById('logoutBtn').addEventListener('click', () => {
-                    token = '';
-                    localStorage.removeItem(TOKEN_KEY);
-                    selectedTodoId = null;
-                    selectedGroupId = null;
-                    updateAuthUI();
-                    document.getElementById('todoList').innerHTML = '';
-                    document.getElementById('groupList').innerHTML = '';
-                    document.getElementById('subtasksControls').style.display = 'none';
-                    log('Wylogowano.');
-                });
-
-                // ================= GRUPY =================
-                async function loadGroups() {
-                    if (!token) return;
-                    const res = await apiFetch('/todogroups/');
-                    if (!res.ok) return;
-
-                    cachedGroups = res.data || [];
-                    const groupList = document.getElementById('groupList');
-                    const groupSelect = document.getElementById('todoGroupSelect');
-
-                    groupList.innerHTML = '';
-                    groupSelect.innerHTML = '<option value="">Prywatne (bez grupy)</option>';
-
-                    for (const g of cachedGroups) {
-                        const li = document.createElement('li');
-                        li.textContent = `#${g.id} ${g.name}`;
-                        if (g.id === selectedGroupId) li.classList.add('selected');
-
-                        li.addEventListener('click', async () => {
-                            selectedGroupId = g.id;
-                            await loadGroups();
-                            await loadGroupDetails(g.id);
-                        });
-                        groupList.appendChild(li);
-
-                        const opt = document.createElement('option');
-                        opt.value = g.id;
-                        opt.textContent = `Grupa: ${g.name} (#${g.id})`;
-                        groupSelect.appendChild(opt);
-                    }
-                }
-
-                async function loadGroupDetails(groupId) {
-                    const res = await apiFetch(`/todogroups/${groupId}`);
-                    const box = document.getElementById('groupDetailsBox');
-                    const addBox = document.getElementById('addMemberBox');
-
-                    if (!res.ok || !res.data) {
-                        box.textContent = 'Nie udało się pobrać szczegółów grupy.';
-                        addBox.style.display = 'none';
-                        return;
-                    }
-
-                    addBox.style.display = 'block';
-                    const members = (res.data.members || [])
-                        .map(m => `${m.username || m.email || m.userId} (${m.role || 'member'})`)
-                        .join(', ');
-
-                    box.innerHTML = `<strong>${res.data.name}</strong><br>Członkowie: ${members || 'brak danych'}`;
-                }
-
-                document.getElementById('createGroupBtn').addEventListener('click', async () => {
-                    const name = document.getElementById('groupNameInput').value.trim();
-                    if (!name) return;
-
-                    const res = await apiFetch('/todogroups/', {
-                        method: 'POST',
-                        body: JSON.stringify({ name })
-                    });
-
-                    if (res.ok) {
-                        document.getElementById('groupNameInput').value = '';
-                        log('Utworzono grupę.', res.data);
-                        await loadGroups();
-                    }
-                });
-
-                document.getElementById('addMemberBtn').addEventListener('click', async () => {
-                    if (!selectedGroupId) return;
-                    const raw = document.getElementById('memberIdentifierInput').value.trim();
-                    if (!raw) return;
-
-                    // Wysyłamy uniwersalne klucze na wypadek kształtu AddGroupMemberRequest
-                    const payload = raw.includes('@')
-                        ? { email: raw, usernameOrEmail: raw }
-                        : { username: raw, usernameOrEmail: raw };
-
-                    const res = await apiFetch(`/todogroups/${selectedGroupId}/members`, {
-                        method: 'POST',
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (res.ok) {
-                        document.getElementById('memberIdentifierInput').value = '';
-                        log('Dodano członka do grupy.');
-                        await loadGroupDetails(selectedGroupId);
-                    }
-                });
-
-                document.getElementById('refreshGroupsBtn').addEventListener('click', loadGroups);
-
-                // ================= ZADANIA =================
-                async function loadTodos() {
-                    if (!token) return;
-                    const res = await apiFetch('/todoitems/');
-                    if (!res.ok) return;
-
-                    cachedTodos = res.data || [];
-                    const todoList = document.getElementById('todoList');
-                    todoList.innerHTML = '';
-
-                    for (const todo of cachedTodos) {
-                        const li = document.createElement('li');
-                        if (todo.id === selectedTodoId) li.classList.add('selected');
-
-                        const statusText = todo.isComplete ? '[x]' : '[ ]';
-                        const groupTag = todo.todoGroupId ? ` [Grupa #${todo.todoGroupId}]` : '';
-                        const dateTag = (todo.startDate || todo.dueDate)
-                            ? ` (${todo.startDate || '...'} -> ${todo.dueDate || '...'})`
-                            : '';
-                        const subCount = typeof todo.totalSubtasks === 'number'
-                            ? ` [${todo.completedSubtasks ?? 0}/${todo.totalSubtasks}]`
-                            : '';
-
-                        li.textContent = `${statusText} ${todo.name}${groupTag}${dateTag}${subCount}`;
-
-                        li.addEventListener('click', async () => {
-                            selectedTodoId = todo.id;
-                            document.getElementById('patchCheckbox').checked = !!todo.isComplete;
-                            await loadTodos();
-                            await loadSubtasks(todo.id);
-                        });
-
-                        todoList.appendChild(li);
-                    }
-
-                    if (selectedTodoId && !cachedTodos.some(t => t.id === selectedTodoId)) {
-                        selectedTodoId = null;
-                        document.getElementById('subtasksControls').style.display = 'none';
-                        document.getElementById('subtasksHeader').textContent = 'Zaznacz zadanie na liście po lewej.';
-                    }
-                }
-
-                document.getElementById('addBtn').addEventListener('click', async () => {
-                    const name = document.getElementById('todoInput').value.trim();
-                    if (!name) return;
-
-                    const groupVal = document.getElementById('todoGroupSelect').value;
-                    const startDate = document.getElementById('todoStartDate').value || null;
-                    const dueDate = document.getElementById('todoDueDate').value || null;
-
-                    const res = await apiFetch('/todoitems/', {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            name,
-                            isComplete: false,
-                            todoGroupId: groupVal ? Number(groupVal) : null,
-                            startDate,
-                            dueDate
-                        })
-                    });
-
-                    if (res.ok) {
-                        document.getElementById('todoInput').value = '';
-                        document.getElementById('todoStartDate').value = '';
-                        document.getElementById('todoDueDate').value = '';
-                        log('Dodano zadanie.', res.data);
-                        await loadTodos();
-                    }
-                });
-
-                document.getElementById('patchBtn').addEventListener('click', async () => {
-                    if (!selectedTodoId) return;
-
-                    const rawName = document.getElementById('todoPatchInput').value.trim();
-                    const isComplete = document.getElementById('patchCheckbox').checked;
-                    const startDate = document.getElementById('patchStartDate').value || null;
-                    const dueDate = document.getElementById('patchDueDate').value || null;
-                    const clearDates = document.getElementById('patchClearDates').checked;
-
-                    const res = await apiFetch(`/todoitems/${selectedTodoId}`, {
-                        method: 'PATCH',
-                        body: JSON.stringify({
-                            name: rawName.length > 0 ? rawName : null,
-                            isComplete,
-                            startDate,
-                            dueDate,
-                            clearDates
-                        })
-                    });
-
-                    if (res.ok) {
-                        document.getElementById('todoPatchInput').value = '';
-                        document.getElementById('patchStartDate').value = '';
-                        document.getElementById('patchDueDate').value = '';
-                        document.getElementById('patchClearDates').checked = false;
-                        log(`Zaktualizowano zadanie #${selectedTodoId}.`);
-                        await loadTodos();
-                    }
-                });
-
-                document.getElementById('deleteBtn').addEventListener('click', async () => {
-                    if (!selectedTodoId) return;
-
-                    const res = await apiFetch(`/todoitems/${selectedTodoId}`, { method: 'DELETE' });
-                    if (res.ok) {
-                        log(`Usunięto zadanie #${selectedTodoId}.`);
-                        selectedTodoId = null;
-                        document.getElementById('subtasksControls').style.display = 'none';
-                        await loadTodos();
-                    }
-                });
-
-                document.getElementById('refreshTodosBtn').addEventListener('click', loadTodos);
-
-                // ================= SUBTASKI =================
-                async function loadSubtasks(todoId) {
-                    const header = document.getElementById('subtasksHeader');
-                    const controls = document.getElementById('subtasksControls');
-                    const list = document.getElementById('subtaskList');
-
-                    const todo = cachedTodos.find(t => t.id === todoId);
-                    header.textContent = todo
-                        ? `Podzadania dla: #${todo.id} "${todo.name}"`
-                        : `Podzadania dla zadania #${todoId}`;
-                    controls.style.display = 'block';
-
-                    const res = await apiFetch(`/todoitems/${todoId}/subtasks`);
-                    if (!res.ok) return;
-
-                    list.innerHTML = '';
-                    for (const sub of res.data || []) {
-                        const li = document.createElement('li');
-
-                        const left = document.createElement('div');
-                        const cb = document.createElement('input');
-                        cb.type = 'checkbox';
-                        cb.checked = !!sub.isCompleted;
-                        cb.addEventListener('change', async (e) => {
-                            e.stopPropagation();
-                            await patchSubtask(todoId, sub.id, { isCompleted: cb.checked });
-                        });
-
-                        const titleSpan = document.createElement('span');
-                        titleSpan.textContent = ` ${sub.title} (order: ${sub.sortOrder})`;
-                        if (sub.isCompleted) titleSpan.style.textDecoration = 'line-through';
-
-                        left.appendChild(cb);
-                        left.appendChild(titleSpan);
-
-                        const actions = document.createElement('div');
-                        actions.className = 'row';
-                        actions.style.marginBottom = '0';
-
-                        const renameBtn = document.createElement('button');
-                        renameBtn.type = 'button';
-                        renameBtn.className = 'secondary';
-                        renameBtn.textContent = 'Edytuj';
-                        renameBtn.addEventListener('click', async (e) => {
-                            e.stopPropagation();
-                            const nextTitle = prompt('Nowy tytuł podzadania:', sub.title);
-                            if (nextTitle && nextTitle.trim()) {
-                                await patchSubtask(todoId, sub.id, { title: nextTitle.trim() });
-                            }
-                        });
-
-                        const delBtn = document.createElement('button');
-                        delBtn.type = 'button';
-                        delBtn.className = 'danger';
-                        delBtn.textContent = 'X';
-                        delBtn.addEventListener('click', async (e) => {
-                            e.stopPropagation();
-                            const delRes = await apiFetch(`/todoitems/${todoId}/subtasks/${sub.id}`, {
-                                method: 'DELETE'
-                            });
-                            if (delRes.ok) {
-                                log(`Usunięto subtask #${sub.id}.`);
-                                await loadSubtasks(todoId);
-                                await loadTodos();
-                            }
-                        });
-
-                        actions.appendChild(renameBtn);
-                        actions.appendChild(delBtn);
-
-                        li.appendChild(left);
-                        li.appendChild(actions);
-                        list.appendChild(li);
-                    }
-                }
-
-                async function patchSubtask(todoId, subtaskId, body) {
-                    const res = await apiFetch(`/todoitems/${todoId}/subtasks/${subtaskId}`, {
-                        method: 'PATCH',
-                        body: JSON.stringify(body)
-                    });
-                    if (res.ok) {
-                        log(`Zaktualizowano subtask #${subtaskId}.`);
-                        await loadSubtasks(todoId);
-                        await loadTodos();
-                    }
-                }
-
-                document.getElementById('addSubtaskBtn').addEventListener('click', async () => {
-                    if (!selectedTodoId) return;
-                    const title = document.getElementById('subtaskInput').value.trim();
-                    if (!title) return;
-
-                    const res = await apiFetch(`/todoitems/${selectedTodoId}/subtasks`, {
-                        method: 'POST',
-                        body: JSON.stringify({ title })
-                    });
-
-                    if (res.ok) {
-                        document.getElementById('subtaskInput').value = '';
-                        log('Dodano subtask.', res.data);
-                        await loadSubtasks(selectedTodoId);
-                        await loadTodos();
-                    }
-                });
-
-                async function refreshAll() {
-                    await loadGroups();
-                    await loadTodos();
-                }
-
-                updateAuthUI();
-                if (token) {
-                    await refreshAll();
-                }
-    </script>
+    <section class="auth-card">
+      <div class="brand-mark">✓</div>
+      <p class="eyebrow" data-i18n="authEyebrow">Mniej chaosu, więcej zrobione</p>
+      <h1 data-i18n="authTitle">Twoje zadania w jednym miejscu.</h1>
+      <p class="auth-copy" data-i18n="authCopy">Zaloguj się, aby wrócić do swoich planów i zespołów.</p>
+      <form id="authForm" class="form-stack">
+        <label class="field"><span data-i18n="email">Adres e-mail</span><input id="authEmail" name="email" type="email" autocomplete="email" required /></label>
+        <label class="field"><span data-i18n="password">Hasło</span><input id="authPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required /></label>
+        <button id="authSubmit" class="button button-primary button-wide" type="submit" data-i18n="signIn">Zaloguj się</button>
+        <p id="authMessage" class="form-message" role="status" aria-live="polite"></p>
+      </form>
+      <form id="inviteForm" class="form-stack" hidden>
+        <p data-i18n="inviteInstructions">To zaproszenie pozwala utworzyć konto.</p>
+        <label class="field"><span data-i18n="username">Nazwa użytkownika</span><input id="inviteUsername" name="inviteUsername" autocomplete="username" maxlength="50" required /></label>
+        <label class="field"><span data-i18n="email">Adres e-mail</span><input id="inviteEmail" name="inviteEmail" type="email" autocomplete="email" maxlength="254" required /></label>
+        <label class="field"><span data-i18n="password">Hasło</span><input id="invitePassword" name="invitePassword" type="password" autocomplete="new-password" minlength="15" maxlength="128" required /><small class="muted" data-i18n="passwordPolicy">Hasło musi mieć co najmniej 15 znaków.</small></label>
+        <button class="button button-primary button-wide" type="submit" data-i18n="acceptInvite">Utwórz konto</button>
+        <p id="inviteMessage" class="form-message" role="status" aria-live="polite"></p>
+        <button id="returnToLogin" class="text-button" type="button" data-i18n="returnToLogin">Wróć do logowania</button>
+      </form>
+    </section>
+    <p class="auth-footer" data-i18n="authFooter">Prosty plan na spokojniejszy dzień.</p>
+  </div>
+
+  <div id="appView" class="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="UsableTodo home"><span class="brand-mark">✓</span><span>UsableTodo</span></a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <p class="nav-caption" data-i18n="workspace">PRZESTRZEŃ</p>
+        <button class="nav-link is-active" data-view="dashboard"><span class="nav-icon">⌂</span><span data-i18n="dashboard">Przegląd</span></button>
+        <button class="nav-link" data-view="active"><span class="nav-icon">☷</span><span data-i18n="activeTasks">Aktywne zadania</span></button>
+        <button class="nav-link" data-view="upcoming"><span class="nav-icon">◷</span><span data-i18n="upcoming">Nadchodzące</span></button>
+        <button class="nav-link" data-view="overdue"><span class="nav-icon">!</span><span data-i18n="overdue">Zaległe</span><span id="overdueCount" class="nav-count" hidden></span></button>
+        <button class="nav-link" data-view="completed"><span class="nav-icon">✓</span><span data-i18n="completed">Ukończone</span></button>
+        <button class="nav-link" data-view="archived"><span class="nav-icon">▣</span><span data-i18n="archive">Archiwum</span></button>
+        <button id="adminInvitationsNav" class="nav-link" data-view="invitations" hidden><span class="nav-icon">✉</span><span data-i18n="manageInvitations">Zaproszenia</span></button>
+      </nav>
+      <div class="sidebar-groups">
+        <div class="nav-caption-row"><p class="nav-caption" data-i18n="yourGroups">TWOJE GRUPY</p><button id="addGroupShortcut" class="small-icon" type="button" aria-label="Create group">+</button></div>
+        <div id="sidebarGroups" class="group-nav-list"></div>
+      </div>
+      <div class="sidebar-bottom"><span class="avatar" id="userAvatar">U</span><div class="user-meta"><strong id="userName">User</strong><span id="userEmail"></span></div><button id="logoutButton" class="icon-button" type="button" aria-label="Log out">↗</button></div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <button id="mobileMenu" class="icon-button mobile-menu" type="button" aria-label="Open navigation">☰</button>
+        <div class="breadcrumbs"><span data-i18n="goodDay">Miłego dnia</span><span class="breadcrumb-dot">·</span><span id="todayLabel"></span></div>
+        <div class="topbar-actions">
+          <label class="sr-only" for="languageSelect">Language</label>
+          <select id="languageSelect" class="select-quiet" aria-label="Language"><option value="pl">PL</option><option value="en">EN</option></select>
+          <button id="themeToggle" class="icon-button" type="button" aria-label="Change theme">☾</button>
+          <button id="topAddTask" class="button button-primary button-add"><span>＋</span><span data-i18n="newTask">Nowe zadanie</span></button>
+        </div>
+      </header>
+      <section id="pageContent" class="page-content" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <dialog id="taskDialog" class="modal task-modal">
+    <form id="taskForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow" id="taskEyebrow" data-i18n="taskDetails">SZCZEGÓŁY ZADANIA</p><h2 id="taskModalTitle" data-i18n="newTask">Nowe zadanie</h2></div><button type="button" class="icon-button" data-close-dialog="taskDialog" aria-label="Close">×</button></div>
+      <div class="task-form-grid">
+        <label class="field field-full"><span data-i18n="taskName">Nazwa zadania</span><input id="taskName" maxlength="200" required placeholder="" /></label>
+        <label class="field field-full"><span data-i18n="description">Opis</span><textarea id="taskDescription" maxlength="4000" rows="3"></textarea></label>
+        <label class="field"><span data-i18n="group">Grupa</span><select id="taskGroup"></select></label>
+        <label class="field"><span data-i18n="startDate">Data rozpoczęcia</span><input id="taskStart" type="date" /></label>
+        <label class="field"><span data-i18n="dueDate">Termin</span><input id="taskDue" type="date" /></label>
+        <details class="advanced-fields field-full"><summary data-i18n="repeatOptions">Powtarzanie (opcjonalnie)</summary>
+          <div class="task-form-grid repeat-grid">
+            <label class="field"><span data-i18n="repeat">Powtarzaj</span><select id="taskRecurrence"><option value="0" data-i18n="never">Nigdy</option><option value="1" data-i18n="daily">Codziennie</option><option value="2" data-i18n="weekly">Co tydzień</option><option value="3" data-i18n="monthly">Co miesiąc</option><option value="4" data-i18n="everyNDays">Co N dni</option><option value="5" data-i18n="dayOfMonth">Dzień miesiąca</option></select></label>
+            <label id="intervalWrap" class="field" hidden><span data-i18n="interval">Odstęp w dniach</span><input id="taskInterval" type="number" min="1" value="2" /></label>
+            <label id="dayWrap" class="field" hidden><span data-i18n="dayNumber">Dzień miesiąca (1–31)</span><input id="taskDay" type="number" min="1" max="31" value="1" /></label>
+            <label class="field"><span data-i18n="countFrom">Liczenie od</span><select id="taskAnchor"><option value="0" data-i18n="scheduledDate">Daty z harmonogramu</option><option value="1" data-i18n="completionDate">Ukończenia zadania</option></select></label>
+            <label class="field"><span data-i18n="missedCycle">Zaległy cykl</span><select id="taskOverdueBehavior"><option value="0" data-i18n="leaveOverdue">Pozostaw zaległe</option><option value="1" data-i18n="spawnNext">Utwórz kolejne przy odświeżeniu</option></select></label>
+            <label class="field"><span data-i18n="repeatEnd">Koniec cyklu</span><input id="taskRecurrenceEnd" type="date" /></label>
+          </div>
+        </details>
+      </div>
+      <section id="taskExtras" class="task-extras" hidden>
+        <div class="extras-section"><div class="section-title-row"><div><p class="eyebrow" data-i18n="checklist">CHECKLISTA</p><h3 data-i18n="subtasks">Podzadania</h3></div><span id="subtaskProgress" class="muted"></span></div>
+          <div id="subtaskList" class="subtask-list"></div>
+          <div class="inline-create"><input id="subtaskInput" maxlength="200" placeholder="" /><button id="addSubtaskButton" class="button button-soft" type="button" data-i18n="add">Dodaj</button></div>
+        </div>
+        <div class="extras-section"><div class="section-title-row"><div><p class="eyebrow" data-i18n="files">PLIKI</p><h3 data-i18n="attachments">Załączniki</h3></div><span class="muted" data-i18n="imagesOnly">PNG, JPG lub WebP · do 10 MB</span></div>
+          <div id="attachmentList" class="attachment-list"></div>
+          <label class="upload-button"><span>＋</span><span data-i18n="addImage">Dodaj zdjęcie</span><input id="attachmentInput" type="file" accept="image/png,image/jpeg,image/webp" multiple /></label>
+        </div>
+      </section>
+      <div class="modal-footer"><p id="taskMessage" class="form-message" role="status"></p><div><button type="button" class="button button-ghost" data-close-dialog="taskDialog" data-i18n="cancel">Anuluj</button><button id="saveTaskButton" type="submit" class="button button-primary" data-i18n="saveTask">Zapisz zadanie</button></div></div>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog" class="modal detail-modal">
+    <div class="detail-content">
+      <div class="modal-heading"><div><p class="eyebrow" data-i18n="taskDetails">SZCZEGÓŁY ZADANIA</p><h2 id="detailTitle"></h2></div><button type="button" class="icon-button" data-close-dialog="detailDialog" aria-label="Close">×</button></div>
+      <p id="detailDescription" class="detail-description"></p>
+      <div id="detailMeta" class="detail-meta"></div>
+      <section class="detail-section"><div class="section-title-row"><h3 data-i18n="subtasks">Podzadania</h3><span id="detailSubtaskProgress" class="muted"></span></div><div id="detailSubtasks" class="detail-checklist"></div></section>
+      <section class="detail-section"><div class="section-title-row"><h3 data-i18n="attachments">Załączniki</h3></div><div id="detailAttachments" class="detail-attachments"></div></section>
+      <div class="modal-footer"><span></span><div><button id="editFromDetails" type="button" class="button button-primary"><span data-i18n="edit">Edytuj</span></button></div></div>
+    </div>
+  </dialog>
+
+  <dialog id="groupDialog" class="modal group-modal">
+    <form id="groupForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow" data-i18n="teamSpace">PRZESTRZEŃ ZESPOŁU</p><h2 data-i18n="createGroup">Utwórz grupę</h2></div><button type="button" class="icon-button" data-close-dialog="groupDialog" aria-label="Close">×</button></div>
+      <label class="field"><span data-i18n="groupName">Nazwa grupy</span><input id="groupNameInput" maxlength="100" required /></label>
+      <p id="groupMessage" class="form-message" role="status"></p>
+      <div class="modal-footer"><span></span><div><button type="button" class="button button-ghost" data-close-dialog="groupDialog" data-i18n="cancel">Anuluj</button><button class="button button-primary" type="submit" data-i18n="create">Utwórz</button></div></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

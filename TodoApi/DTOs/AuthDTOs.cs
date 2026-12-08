@@ -1,8 +1,23 @@
-﻿namespace TodoApi.DTOs
-{
-    public sealed record RegisterRequest(string Username, string Email, string Password);
+namespace TodoApi.DTOs;
 
-    public sealed record LoginRequest(string Email, string Password);
+public sealed record LoginRequest(string Email, string Password);
 
-    public sealed record AuthResponse(string Token, int UserId, string Username, string Email);
-}
+public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
+
+public sealed record AuthResponse(int UserId, string Username, string Email, bool IsAdmin = false);
+
+public sealed record CsrfTokenResponse(string RequestToken);
+
+public sealed record CreateInvitationRequest(string? Email = null, int ExpiresInHours = 72);
+
+public sealed record AcceptInvitationRequest(string Token, string Username, string Email, string Password);
+
+public sealed record InvitationCreatedResponse(int Id, string Token, string? Email, DateTimeOffset ExpiresAtUtc);
+
+public sealed record InvitationResponse(
+    int Id,
+    string? Email,
+    DateTimeOffset CreatedAtUtc,
+    DateTimeOffset ExpiresAtUtc,
+    DateTimeOffset? UsedAtUtc,
+    DateTimeOffset? RevokedAtUtc);
