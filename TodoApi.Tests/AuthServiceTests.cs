@@ -1,9 +1,6 @@
-using System.Runtime.CompilerServices;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using TodoApi.Data;
 using TodoApi.DTOs;
 using TodoApi.Models.Auth;
@@ -16,115 +13,108 @@ public sealed class AuthServiceTests
     private const string PasswordPepper = "test-password-pepper-with-at-least-32-bytes";
 
     [Fact]
-    public async Task Register_rejects_password_shorter_than_fifteen_characters()
+    public async Task Login_accepts_verified_user_and_normalizes_email()
     {
         await using var connection = await CreateDatabaseAsync();
         await using var db = CreateDbContext(connection);
-        var service = CreateService(db, new TestVerificationEmailQueue());
+        var passwordService = CreatePasswordService();
+        var user = new User
+        {
+            Username = "Test User",
+            Email = "test@example.com",
+            EmailVerified = true
+        };
+        user.PasswordHash = passwordService.HashPassword(user, "correct-password");
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
 
-        var result = await service.RegisterAsync(
-            new RegisterRequest("Test User", "test@example.com", "short123"));
+        var result = await CreateService(db, passwordService).LoginAsync(
+            new LoginRequest(" TEST@example.com ", "correct-password"));
 
-        Assert.False(result.Accepted);
-        Assert.Contains("at least 15", result.Error);
+        Assert.NotNull(result.Response);
+        Assert.Equal(user.Id, result.Response.UserId);
+        Assert.Equal(user.Username, result.Response.Username);
+        Assert.False(result.Response.IsAdmin);
+        Assert.Equal($"test-token-for-{user.Id}", result.Token);
     }
 
     [Fact]
-    public async Task Register_accepts_long_password_without_composition_rules()
+    public async Task Login_rejects_unverified_user_and_wrong_password()
     {
         await using var connection = await CreateDatabaseAsync();
         await using var db = CreateDbContext(connection);
-        var queue = new TestVerificationEmailQueue();
-        var service = CreateService(db, queue);
+        var passwordService = CreatePasswordService();
+        var user = new User
+        {
+            Username = "Test User",
+            Email = "test@example.com",
+            EmailVerified = false
+        };
+        user.PasswordHash = passwordService.HashPassword(user, "correct-password");
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        var service = CreateService(db, passwordService);
 
-        var result = await service.RegisterAsync(
-            new RegisterRequest("Test User", "test@example.com", "alllowercasepassword"));
+        var unverifiedLogin = await service.LoginAsync(
+            new LoginRequest("test@example.com", "correct-password"));
+        user.EmailVerified = true;
+        await db.SaveChangesAsync();
+        var wrongPasswordLogin = await service.LoginAsync(
+            new LoginRequest("test@example.com", "wrong-password"));
 
-        Assert.True(result.Accepted);
-        Assert.Null(result.Error);
-        Assert.Single(queue.Messages);
+        Assert.Null(unverifiedLogin.Response);
+        Assert.True(unverifiedLogin.IsUnauthorized);
+        Assert.Null(wrongPasswordLogin.Response);
+        Assert.True(wrongPasswordLogin.IsUnauthorized);
     }
 
     [Fact]
-    public async Task Registration_is_generic_and_account_requires_email_verification_before_login()
+    public async Task ChangePassword_updates_hash_and_revokes_existing_sessions()
     {
         await using var connection = await CreateDatabaseAsync();
-        var queue = new TestVerificationEmailQueue();
-        const string email = "test@example.com";
-        const string password = "correct-horse-9";
-
-        RegistrationResult firstRegistration;
-        int userId;
-        await using (var db = CreateDbContext(connection))
+        await using var db = CreateDbContext(connection);
+        var passwordService = CreatePasswordService();
+        var user = new User
         {
-            firstRegistration = await CreateService(db, queue).RegisterAsync(
-                new RegisterRequest("Test User", " TEST@example.com ", password));
-            var user = await db.Users.SingleAsync();
-            userId = user.Id;
-            Assert.False(user.EmailVerified);
-            Assert.NotNull(user.EmailVerificationTokenHash);
-        }
+            Username = "Test User",
+            Email = "test@example.com",
+            EmailVerified = true
+        };
+        user.PasswordHash = passwordService.HashPassword(user, "current-password");
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        var service = CreateService(db, passwordService);
 
-        Assert.True(firstRegistration.Accepted);
-        Assert.Null(firstRegistration.Error);
-        Assert.Single(queue.Messages);
+        var result = await service.ChangePasswordAsync(
+            user.Id,
+            new ChangePasswordRequest("current-password", "replacement-password"));
 
-        await using (var db = CreateDbContext(connection))
-        {
-            var service = CreateService(db, queue);
-            var preVerificationLogin = await service.LoginAsync(new LoginRequest(email, password));
-            Assert.Null(preVerificationLogin.Response);
-            Assert.True(preVerificationLogin.IsUnauthorized);
+        Assert.Equal(ChangePasswordStatus.Success, result.Status);
+        Assert.Equal(1, await db.Users.Where(candidate => candidate.Id == user.Id)
+            .Select(candidate => candidate.TokenVersion).SingleAsync());
+        Assert.Equal(
+            PasswordVerificationStatus.Success,
+            passwordService.VerifyPassword(user, "replacement-password"));
 
-            var token = ExtractVerificationToken(queue.Messages[0].VerificationUrl);
-            Assert.True(await service.VerifyEmailAsync(token));
-            Assert.False(await service.VerifyEmailAsync(token));
+        await service.RevokeSessionsAsync(user.Id);
 
-            var login = await service.LoginAsync(new LoginRequest("TEST@example.com", password));
-            Assert.NotNull(login.Response);
-
-            var badCurrentPassword = await service.ChangePasswordAsync(
-                userId,
-                new ChangePasswordRequest("incorrect", "replacement-password-9"));
-            Assert.Equal(ChangePasswordStatus.Unauthorized, badCurrentPassword.Status);
-        }
-
-        await using (var db = CreateDbContext(connection))
-        {
-            var duplicateRegistration = await CreateService(db, queue).RegisterAsync(
-                new RegisterRequest("Another Name", email, "different-long-password"));
-
-            Assert.Equal(firstRegistration, duplicateRegistration);
-            Assert.Single(queue.Messages);
-            Assert.Equal("Test User", (await db.Users.SingleAsync()).Username);
-        }
-
-        await using (var db = CreateDbContext(connection))
-        {
-            var change = await CreateService(db, queue).ChangePasswordAsync(
-                userId,
-                new ChangePasswordRequest(password, "replacement-password-9"));
-
-            Assert.Equal(ChangePasswordStatus.Success, change.Status);
-        }
-
-        await using (var db = CreateDbContext(connection))
-        {
-            var service = CreateService(db, queue);
-            var oldPasswordLogin = await service.LoginAsync(new LoginRequest(email, password));
-            var newPasswordLogin = await service.LoginAsync(
-                new LoginRequest(email, "replacement-password-9"));
-
-            Assert.Null(oldPasswordLogin.Response);
-            Assert.NotNull(newPasswordLogin.Response);
-        }
+        Assert.Equal(2, await db.Users.Where(candidate => candidate.Id == user.Id)
+            .Select(candidate => candidate.TokenVersion).SingleAsync());
     }
 
-    private static string ExtractVerificationToken(string verificationUrl)
+    private static PasswordService CreatePasswordService()
     {
-        var fragment = new Uri(verificationUrl).Fragment;
-        return fragment["#verify=".Length..];
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Security:PasswordPepper"] = PasswordPepper
+            })
+            .Build();
+        return new PasswordService(configuration);
     }
+
+    private static AuthService CreateService(TodoDb db, IPasswordService passwordService) =>
+        new(db, passwordService, new TestJwtTokenService());
 
     private static async Task<SqliteConnection> CreateDatabaseAsync()
     {
@@ -142,43 +132,6 @@ public sealed class AuthServiceTests
             .UseSqlite(connection)
             .Options;
         return new TodoDb(options);
-    }
-
-    private static AuthService CreateService(TodoDb db, TestVerificationEmailQueue queue)
-    {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["Security:PasswordPepper"] = PasswordPepper
-            })
-            .Build();
-
-        return new AuthService(
-            db,
-            new PasswordService(configuration),
-            new TestJwtTokenService(),
-            queue,
-            Options.Create(new SmtpOptions { PublicBaseUrl = "https://todo.example.test" }),
-            TimeProvider.System,
-            NullLogger<AuthService>.Instance);
-    }
-
-    private sealed class TestVerificationEmailQueue : IVerificationEmailQueue
-    {
-        public List<VerificationEmail> Messages { get; } = [];
-
-        public bool TryQueue(VerificationEmail email)
-        {
-            Messages.Add(email);
-            return true;
-        }
-
-        public async IAsyncEnumerable<VerificationEmail> ReadAllAsync(
-            [EnumeratorCancellation] CancellationToken cancellationToken)
-        {
-            await Task.CompletedTask;
-            yield break;
-        }
     }
 
     private sealed class TestJwtTokenService : IJwtTokenService

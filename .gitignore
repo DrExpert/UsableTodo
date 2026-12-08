@@ -492,3 +492,6 @@ $RECYCLE.BIN/
 *.db-wal
 *.sqlite
 *.sqlite3
+
+# Lokalne klucze ASP.NET Data Protection
+/TodoApi/App_Data/data-protection-keys/

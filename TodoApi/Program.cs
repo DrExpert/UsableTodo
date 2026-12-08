@@ -1,9 +1,18 @@
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.DataProtection;
 using TodoApi.Endpoints;
 using TodoApi.Extensions;
 using TodoApi.Services.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
+if (builder.Environment.IsDevelopment())
+{
+    var keyDirectory = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "data-protection-keys");
+    var dataProtection = builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(keyDirectory));
+    if (OperatingSystem.IsWindows())
+        dataProtection.ProtectKeysWithDpapi();
+}
 builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
 builder.Services.AddTodoApiServices(builder.Configuration);
 

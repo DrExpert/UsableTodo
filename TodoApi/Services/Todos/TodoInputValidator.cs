@@ -17,6 +17,6 @@ internal static class TodoInputValidator
     internal static bool TryNormalizeDescription(string? input, out string? description)
     {
         description = string.IsNullOrWhiteSpace(input) ? null : input.Trim();
-        return description?.Length <= DescriptionLimit;
+        return description is null || description.Length <= DescriptionLimit;
     }
 }

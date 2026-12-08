@@ -186,33 +186,25 @@ The full route list, request and response DTOs, query parameters, status codes, 
 - `dotnet-ef` for database migrations.
 - SQLite is provided through the application package; a separate database server is not required.
 
-### Configure required secrets
+### First run
 
-The application requires a JWT signing key and a password pepper. Generate independent random values and keep them in .NET User Secrets locally or environment variables in a hosted service. Do not put secret values in `appsettings.json` or commit them.
-
-```powershell
-$jwtKey = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
-$pepper = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
-
-dotnet user-secrets set "Jwt:Key" $jwtKey --project TodoApi/TodoApi.csproj
-dotnet user-secrets set "Security:PasswordPepper" $pepper --project TodoApi/TodoApi.csproj
-```
-
-### Create the database and first administrator
-
-Apply the migrations, then configure the first administrator before starting an empty database. The bootstrap password must be 15–128 characters. Bootstrap values are ignored once at least one user exists; remove them from local secrets after the first successful startup if you do not want them retained.
+Start the interactive local setup from the repository root:
 
 ```powershell
-dotnet ef database update --project TodoApi/TodoApi.csproj
-
-dotnet user-secrets set "BootstrapAdmin:Username" "admin" --project TodoApi/TodoApi.csproj
-dotnet user-secrets set "BootstrapAdmin:Email" "you@example.com" --project TodoApi/TodoApi.csproj
-dotnet user-secrets set "BootstrapAdmin:Password" "<your-unique-15-character-or-longer-password>" --project TodoApi/TodoApi.csproj
-
-dotnet run --project TodoApi/TodoApi.csproj
+.\scripts\Start-Local.ps1
 ```
 
-The default SQLite connection string is `Data Source=todos.db`. The application does not apply migrations automatically. Once the administrator signs in, they can create invitation links. If a link is bound to an email address, the person accepting it must use that address.
+On first run, the script checks .NET User Secrets, generates and stores a JWT key and password pepper if needed, asks for the administrator username, email, and password, applies database migrations, and starts the API. The password prompt is hidden. Bootstrap credentials are passed only to that app process; the database stores a password hash.
+
+To recreate the local database, run:
+
+```powershell
+.\scripts\Start-Local.ps1 -ResetDatabase
+```
+
+The script asks you to type `RESET` before deleting `TodoApi/todos.db` and its SQLite sidecar files. It then applies all migrations and prompts for a new administrator. Use `-SetupAdmin` if a first setup was interrupted after the database file was created but before an administrator was added.
+
+The default SQLite connection string is `Data Source=todos.db`. The app does not apply migrations by itself; the local script applies them before launch. Once the administrator signs in, they can create invitation links. If a link is bound to an email address, the person accepting it must use that address.
 
 ### Run without SMTP
 
@@ -251,7 +243,7 @@ For production, provide secrets through the hosting environment's secret mechani
 
 ## Tests
 
-`TodoApi.Tests` contains regression-oriented tests for recurrence behavior and authentication. The authentication tests still describe the earlier email-verification flow and need to be updated for invitation-based onboarding before the full suite can be treated as current. This suite is intended to help maintainers change existing behavior; it is not a security certification or end-to-end deployment check.
+`TodoApi.Tests` contains regression-oriented tests for recurrence behavior and the current authentication behavior. This suite helps maintainers change existing behavior; it is not a security certification or end-to-end deployment check.
 
 ## Current limitations
 
