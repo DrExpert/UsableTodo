@@ -23,6 +23,9 @@ await BootstrapAdminInitializer.InitializeAsync(app.Services, app.Configuration)
 if (!app.Environment.IsDevelopment())
     app.UseHsts();
 
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 app.Use(async (context, next) =>
 {
     context.Response.OnStarting(() =>
@@ -69,8 +72,8 @@ app.Use(async (context, next) =>
     }
     catch (AntiforgeryValidationException)
     {
-        context.Response.StatusCode = StatusCodes.Status400BadRequest;
-        await context.Response.WriteAsJsonAsync(new { error = "Invalid or missing CSRF token." });
+        await ApiProblemResults.BadRequest("Invalid or missing CSRF token.")
+            .ExecuteAsync(context);
         return;
     }
 

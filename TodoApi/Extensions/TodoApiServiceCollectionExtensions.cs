@@ -87,6 +87,16 @@ public static class TodoApiServiceCollectionExtensions
             options.Cookie.Path = "/";
         });
         AddRateLimiting(services);
+        services.AddProblemDetails(options =>
+        {
+            options.CustomizeProblemDetails = context =>
+            {
+                context.ProblemDetails.Instance ??= context.HttpContext.Request.Path;
+                context.ProblemDetails.Extensions.TryAdd(
+                    "traceId",
+                    context.HttpContext.TraceIdentifier);
+            };
+        });
         services.AddAuthorization(options =>
             options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin")));
         services.AddOpenApi();
@@ -163,6 +173,22 @@ public static class TodoApiServiceCollectionExtensions
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.OnRejected = async (context, _) =>
+            {
+                context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                var problemDetailsService = context.HttpContext.RequestServices
+                    .GetRequiredService<IProblemDetailsService>();
+                await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+                {
+                    HttpContext = context.HttpContext,
+                    ProblemDetails =
+                    {
+                        Status = StatusCodes.Status429TooManyRequests,
+                        Title = "Too Many Requests",
+                        Detail = "Rate limit exceeded. Please try again later."
+                    }
+                });
+            };
 
             options.AddPolicy("auth", httpContext =>
             {

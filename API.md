@@ -337,4 +337,4 @@ The API serializes enums as integers.
 
 ## Error behavior
 
-The API currently returns endpoint-specific errors: some validation failures are plain text, while infrastructure failures may use ASP.NET Problem Details. Clients should use the HTTP status code as the primary signal and avoid depending on an identical error JSON shape across all routes.
+All error responses (`4xx` and `5xx`) use RFC 9457 Problem Details (`application/problem+json`) with standard fields (`type`, `title`, `status`, `detail`, `instance`, and `traceId`). Clients can rely on the HTTP status code together with this consistent JSON shape across all endpoints and infrastructure failures (including validation, authentication/authorization, CSRF, rate limiting, and unhandled exceptions).

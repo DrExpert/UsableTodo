@@ -22,7 +22,7 @@ public static class TodoGroupEndpoints
         ITodoGroupService groupService)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         return TypedResults.Ok(await groupService.GetUserGroupsAsync(userId));
     }
@@ -33,12 +33,12 @@ public static class TodoGroupEndpoints
         ITodoGroupService groupService)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var group = await groupService.GetUserGroupDetailsAsync(id, userId);
         return group is not null
             ? TypedResults.Ok(group)
-            : TypedResults.NotFound();
+            : ApiProblemResults.NotFound();
     }
 
     private static async Task<IResult> CreateGroup(
@@ -47,11 +47,11 @@ public static class TodoGroupEndpoints
         ITodoGroupService groupService)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var result = await groupService.CreateGroupAsync(request, userId);
         if (result.Error is not null || result.Group is null)
-            return TypedResults.BadRequest(result.Error ?? "Invalid group data.");
+            return ApiProblemResults.BadRequest(result.Error ?? "Invalid group data.");
 
         return TypedResults.Created($"/todogroups/{result.Group.Id}", result.Group);
     }
@@ -63,17 +63,17 @@ public static class TodoGroupEndpoints
         ITodoGroupService groupService)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var result = await groupService.AddMemberAsync(id, request, userId);
         return result switch
         {
             AddMemberResult.Success => TypedResults.NoContent(),
-            AddMemberResult.GroupNotFound => TypedResults.NotFound(),
-            AddMemberResult.Forbidden => TypedResults.Forbid(),
-            AddMemberResult.UserNotFound => TypedResults.NotFound("User not found."),
-            AddMemberResult.AlreadyMember => TypedResults.Conflict("User is already a member."),
-            _ => TypedResults.BadRequest("Unexpected result.")
+            AddMemberResult.GroupNotFound => ApiProblemResults.NotFound(),
+            AddMemberResult.Forbidden => ApiProblemResults.Forbidden(),
+            AddMemberResult.UserNotFound => ApiProblemResults.NotFound("User not found."),
+            AddMemberResult.AlreadyMember => ApiProblemResults.Conflict("User is already a member."),
+            _ => ApiProblemResults.BadRequest("Unexpected result.")
         };
     }
 }

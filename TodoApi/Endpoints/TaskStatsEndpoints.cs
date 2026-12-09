@@ -20,10 +20,10 @@ public static class TaskStatsEndpoints
         CancellationToken cancellationToken)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         if (year is < 1 or > 9999)
-            return TypedResults.BadRequest("Year is out of range.");
+            return ApiProblemResults.BadRequest("Year is out of range.");
 
         return TypedResults.Ok(await statsService.GetYearlyStatsAsync(
             userId,

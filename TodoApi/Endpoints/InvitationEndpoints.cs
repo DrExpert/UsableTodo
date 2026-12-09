@@ -35,11 +35,11 @@ public static class InvitationEndpoints
         context.Response.Headers.CacheControl = "no-store";
         var userIdValue = user.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(userIdValue, out var adminUserId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var result = await invitationService.CreateAsync(adminUserId, request);
         if (result.Invitation is null)
-            return TypedResults.BadRequest(result.Error);
+            return ApiProblemResults.BadRequest(result.Error ?? "Invalid invitation request.");
 
         return TypedResults.Created(
             $"/admin/invitations/{result.Invitation.Id}",
@@ -54,6 +54,6 @@ public static class InvitationEndpoints
         context.Response.Headers.CacheControl = "no-store";
         return await invitationService.RevokeAsync(id)
             ? TypedResults.NoContent()
-            : TypedResults.NotFound();
+            : ApiProblemResults.NotFound();
     }
 }

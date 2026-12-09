@@ -29,7 +29,7 @@ public static class AuthEndpoints
         var result = await invitationService.AcceptAsync(request);
         return result.Status == AcceptInvitationStatus.Accepted
             ? TypedResults.NoContent()
-            : TypedResults.BadRequest(result.Error);
+            : ApiProblemResults.BadRequest(result.Error ?? "Invalid invitation request.");
     }
 
     private static async Task<IResult> Login(
@@ -39,7 +39,7 @@ public static class AuthEndpoints
     {
         var result = await authService.LoginAsync(request);
         if (result.Response is null)
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized("Invalid username or password.");
 
         SetSessionCookie(context, result.Token);
         return TypedResults.Ok(result.Response);
@@ -56,7 +56,7 @@ public static class AuthEndpoints
     {
         context.Response.Headers.CacheControl = "no-store";
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var username = user.FindFirstValue(ClaimTypes.Name) ?? user.Identity?.Name ?? "";
         var email = user.FindFirstValue(ClaimTypes.Email) ?? "";
@@ -97,7 +97,7 @@ public static class AuthEndpoints
         IAuthService authService)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var result = await authService.ChangePasswordAsync(userId, request);
         if (result.Status == ChangePasswordStatus.Success)
@@ -106,9 +106,10 @@ public static class AuthEndpoints
         return result.Status switch
         {
             ChangePasswordStatus.Success => TypedResults.NoContent(),
-            ChangePasswordStatus.Unauthorized => TypedResults.Unauthorized(),
-            ChangePasswordStatus.InvalidNewPassword => TypedResults.BadRequest(result.Error),
-            _ => TypedResults.BadRequest("Unexpected password change result.")
+            ChangePasswordStatus.Unauthorized => ApiProblemResults.Unauthorized("Current password is invalid."),
+            ChangePasswordStatus.InvalidNewPassword => ApiProblemResults.BadRequest(
+                result.Error ?? "Invalid new password."),
+            _ => ApiProblemResults.BadRequest("Unexpected password change result.")
         };
     }
 }

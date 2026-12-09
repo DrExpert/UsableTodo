@@ -77,6 +77,7 @@ function setLocale(locale) {
 
 function clearSession() {
   state.user = null;
+  csrfToken = null;
 }
 
 async function refreshCsrfToken() {
@@ -101,10 +102,15 @@ async function api(path, options = {}) {
     throw new Error(t('loginFailed'));
   }
   if (!response.ok) {
-    const detail = await response.text();
-    let message = detail;
-    try { message = JSON.parse(detail).title || JSON.parse(detail).detail || detail; } catch { /* API returned plain text */ }
-    throw new Error(message || t('requestFailed'));
+    const raw = await response.text();
+    let message = raw;
+    try {
+      const problem = JSON.parse(raw);
+      message = problem.detail || problem.title || raw;
+    } catch { /* Fallback to raw response text */ }
+    const error = new Error(message || t('requestFailed'));
+    error.status = response.status;
+    throw error;
   }
   if (response.status === 204) return null;
   const contentType = response.headers.get('content-type') || '';
@@ -153,6 +159,7 @@ async function handleAuthSubmit(event) {
   $('#authSubmit').disabled = true;
   try {
     const result = await api('/auth/login', { method: 'POST', body: JSON.stringify(payload) });
+    await refreshCsrfToken();
     state.user = { name: result.username, email: result.email, isAdmin: result.isAdmin };
     showApp();
   } catch (error) {
@@ -403,7 +410,7 @@ function renderDashboard() {
   const upcoming = getUpcoming();
   const notice = state.overdue.length ? `<div class="notice"><div class="notice-copy"><span class="notice-icon">!</span><div><strong>${state.overdue.length} ${escapeHtml(t('overdueTitle'))}</strong><span>${escapeHtml(t('overdueCopy'))}</span></div></div><button class="button button-soft" data-go-view="overdue">${escapeHtml(t('openOverdue'))}</button></div>` : '';
   const action = `<button class="button button-primary" data-new-task>${escapeHtml(t('newTask'))} <span>＋</span></button>`;
-  $('#pageContent').innerHTML = `${pageHeading(t('dashboard'), t('dashboardSubtitle'), action)}<div class="stats-row"><article class="stat-card"><div><p>${escapeHtml(t('activeCount'))}</p><strong data-stat-count="active">${state.active.length}</strong></div><span class="stat-icon">☷</span></article><article class="stat-card stat-danger"><div><p>${escapeHtml(t('overdueCount'))}</p><strong data-stat-count="overdue">${state.overdue.length}</strong></div><span class="stat-icon">!</span></article><article class="stat-card stat-success"><div><p>${escapeHtml(t('groupCount'))}</p><strong>${state.groups.length}</strong></div><span class="stat-icon">◎</span></article></div>${notice}<div class="content-columns"><div><section class="section-block"><div class="section-title-row"><div><h2>${escapeHtml(t('dueToday'))}</h2><p class="muted">${escapeHtml(t('dueTodayCopy'))}</p></div><button class="text-button" data-go-view="active">${escapeHtml(t('seeAll'))}</button></div><div class="task-list">${renderTaskList(todays.slice(0, 6), 'active', 'noActive')}</div></section><section class="section-block"><div class="section-title-row"><div><h2>${escapeHtml(t('upcomingShort'))}</h2><p class="muted">${escapeHtml(t('upcomingCopy'))}</p></div><button class="text-button" data-go-view="upcoming">${escapeHtml(t('seeAll'))}</button></div><div class="task-list">${renderUpcomingList(upcoming, 4)}</div></section></div><aside><section class="section-block"><div class="section-title-row"><h2>${escapeHtml(t('yourGroups'))}</h2><button class="text-button" data-go-view="groups">${escapeHtml(t('seeAll'))}</button></div>${state.groups.length ? `<div class="task-list">${state.groups.slice(0, 5).map(group => `<button class="group-nav-link" style="${groupStyle(group.id)};min-height:48px;padding:0 12px;border:1px solid var(--line);background:var(--surface)" data-group-view="${group.id}"><span class="group-dot"></span><span class="group-label" style="flex:1">${escapeHtml(group.name)}</span><span class="muted">${group.memberCount} ${escapeHtml(t('people'))}</span></button>`).join('')}</div>` : emptyState('noGroups', 'noGroupsCopy', 'createFirstGroup', 'groups')}</section></aside></div>`;
+  $('#pageContent').innerHTML = `${pageHeading(t('dashboard'), t('dashboardSubtitle'), action)}<div class="stats-row"><article class="stat-card"><div><p>${escapeHtml(t('activeCount'))}</p><strong data-stat-count="active">${state.active.length}</strong></div><span class="stat-icon">☷</span></article><article class="stat-card stat-danger"><div><p>${escapeHtml(t('overdueCount'))}</p><strong data-stat-count="overdue">${state.overdue.length}</strong></div><span class="stat-icon">!</span></article><article class="stat-card stat-success"><div><p>${escapeHtml(t('groupCount'))}</p><strong>${state.groups.length}</strong></div><span class="stat-icon">◎</span></article></div>${notice}<div class="content-columns"><div><section class="section-block"><div class="section-title-row"><div><h2>${escapeHtml(t('dueToday'))}</h2><p class="muted">${escapeHtml(t('dueTodayCopy'))}</p></div><button class="text-button" data-go-view="active">${escapeHtml(t('seeAll'))}</button></div><div class="task-list">${renderTaskList(todays.slice(0, 6), 'active', 'noActive')}</div></section><section class="section-block"><div class="section-title-row"><div><h2>${escapeHtml(t('upcomingShort'))}</h2><p class="muted">${escapeHtml(t('upcomingCopy'))}</p></div><button class="text-button" data-go-view="upcoming">${escapeHtml(t('seeAll'))}</button></div><div class="task-list">${renderUpcomingList(upcoming, 5)}</div></section></div><aside><section class="section-block"><div class="section-title-row"><h2>${escapeHtml(t('yourGroups'))}</h2><button class="text-button" data-go-view="groups">${escapeHtml(t('seeAll'))}</button></div>${state.groups.length ? `<div class="task-list">${state.groups.slice(0, 5).map(group => `<button class="group-nav-link" style="${groupStyle(group.id)};min-height:48px;padding:0 12px;border:1px solid var(--line);background:var(--surface)" data-group-view="${group.id}"><span class="group-dot"></span><span class="group-label" style="flex:1">${escapeHtml(group.name)}</span><span class="muted">${group.memberCount} ${escapeHtml(t('people'))}</span></button>`).join('')}</div>` : emptyState('noGroups', 'noGroupsCopy', 'createFirstGroup', 'groups')}</section></aside></div>`;
 }
 
 function emptyState(titleKey, copyKey, buttonKey, action) {
@@ -879,7 +886,13 @@ async function addMember(event) {
     await showGroupDetails(Number(groupId));
   } catch (error) {
     const text = error.message || t('requestFailed');
-    message.textContent = text.includes('already') || text.includes('Already') ? t('groupAlreadyMember') : text.includes('User not found') ? t('userNotFound') : text.includes('403') ? t('ownerOnly') : text;
+    message.textContent = text.includes('already') || text.includes('Already')
+      ? t('groupAlreadyMember')
+      : text.includes('User not found')
+        ? t('userNotFound')
+        : error.status === 403 || text.includes('403')
+          ? t('ownerOnly')
+          : text;
   }
 }
 

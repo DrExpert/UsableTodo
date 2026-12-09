@@ -58,10 +58,10 @@ public static class AttachmentEndpoints
         CancellationToken cancellationToken)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var attachments = await service.GetForTodoAsync(todoId, subtaskId, userId, cancellationToken);
-        return attachments is null ? TypedResults.NotFound() : TypedResults.Ok(attachments);
+        return attachments is null ? ApiProblemResults.NotFound() : TypedResults.Ok(attachments);
     }
 
     private static Task<IResult> AddTodoAttachment(
@@ -79,7 +79,7 @@ public static class AttachmentEndpoints
         IFormFile? file, CancellationToken cancellationToken)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var (result, attachment) = await service.AddAsync(
             todoId, subtaskId, userId, file, cancellationToken);
@@ -88,12 +88,12 @@ public static class AttachmentEndpoints
             : $"/todoitems/{todoId}/attachments/{attachment?.Id}";
         return result switch
         {
-            AttachmentResult.NotFound => TypedResults.NotFound(),
-            AttachmentResult.InvalidInput => TypedResults.BadRequest(
+            AttachmentResult.NotFound => ApiProblemResults.NotFound(),
+            AttachmentResult.InvalidInput => ApiProblemResults.BadRequest(
                 "Provide a PNG, JPEG, or WebP image up to 10 MB."),
             AttachmentResult.Success when attachment is not null => TypedResults.Created(
                 location, attachment),
-            _ => TypedResults.BadRequest("Unexpected attachment result.")
+            _ => ApiProblemResults.BadRequest("Unexpected attachment result.")
         };
     }
 
@@ -112,13 +112,13 @@ public static class AttachmentEndpoints
         IAttachmentService service, CancellationToken cancellationToken)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var (result, download) = await service.OpenAsync(
             todoId, subtaskId, attachmentId, userId, cancellationToken);
         return result == AttachmentResult.Success && download is not null
             ? TypedResults.File(download.Content, download.ContentType, download.FileName)
-            : TypedResults.NotFound();
+            : ApiProblemResults.NotFound();
     }
 
     private static Task<IResult> DeleteTodoAttachment(
@@ -136,14 +136,14 @@ public static class AttachmentEndpoints
         IAttachmentService service, CancellationToken cancellationToken)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var result = await service.DeleteAsync(
             todoId, subtaskId, attachmentId, userId, cancellationToken);
         return result switch
         {
             AttachmentResult.Success => TypedResults.NoContent(),
-            _ => TypedResults.NotFound()
+            _ => ApiProblemResults.NotFound()
         };
     }
 }

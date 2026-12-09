@@ -36,7 +36,7 @@ public static class TodoEndpoints
         ITodoQueryService todoService)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         return TypedResults.Ok(await todoService.GetScheduledOccurrencePreviewsAsync(userId));
     }
@@ -83,10 +83,10 @@ public static class TodoEndpoints
         Func<int, int?, int, Task<TodoPageDTO>> getPage)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         if (afterId is < 0 || limit is < 1)
-            return TypedResults.BadRequest("Invalid pagination parameters.");
+            return ApiProblemResults.BadRequest("Invalid pagination parameters.");
 
         var page = await getPage(userId, afterId, limit ?? DefaultPageSize);
         return TypedResults.Ok(page);
@@ -95,12 +95,12 @@ public static class TodoEndpoints
     private static async Task<IResult> GetTodo(ClaimsPrincipal user, int id, ITodoQueryService todoService)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var item = await todoService.GetTodoAsync(id, userId);
         return item is TodoItemDTO todo
             ? TypedResults.Ok(todo)
-            : TypedResults.NotFound();
+            : ApiProblemResults.NotFound();
     }
 
     private static async Task<IResult> GetTaskHistory(
@@ -110,11 +110,11 @@ public static class TodoEndpoints
         CancellationToken cancellationToken)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var history = await outcomeService.GetTaskHistoryAsync(id, userId, cancellationToken);
         return history is null
-            ? TypedResults.NotFound()
+            ? ApiProblemResults.NotFound()
             : TypedResults.Ok(history);
     }
 
@@ -124,11 +124,11 @@ public static class TodoEndpoints
         ITodoCommandService todoService)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var result = await todoService.CreateTodoAsync(todo, userId);
         if (result.Error is not null || result.Item is null)
-            return TypedResults.BadRequest(result.Error ?? "Invalid data");
+            return ApiProblemResults.BadRequest(result.Error ?? "Invalid data");
 
         return TypedResults.Created($"/todoitems/{result.Item.Id}", result.Item);
     }
@@ -140,7 +140,7 @@ public static class TodoEndpoints
         ITodoCommandService todoService)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var result = await todoService.PutTodoAsync(id, inputTodo, userId);
         return MapUpdateResult(result);
@@ -153,7 +153,7 @@ public static class TodoEndpoints
         ITodoCommandService todoService)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var result = await todoService.PatchTodoAsync(id, inputTodo, userId);
         return MapUpdateResult(result);
@@ -166,7 +166,7 @@ public static class TodoEndpoints
     CancellationToken cancellationToken)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var result = await todoService.ArchiveTodoAsync(
             id,
@@ -183,7 +183,7 @@ public static class TodoEndpoints
         CancellationToken cancellationToken)
     {
         if (!EndpointUser.TryGetUserId(user, out var userId))
-            return TypedResults.Unauthorized();
+            return ApiProblemResults.Unauthorized();
 
         var result = await todoService.RestoreTodoAsync(
             id,
@@ -195,17 +195,17 @@ public static class TodoEndpoints
 
     private static IResult MapUpdateResult(UpdateResult result) => result switch
     {
-        UpdateResult.InvalidInput => TypedResults.BadRequest("Invalid input data"),
-        UpdateResult.NotFound => TypedResults.NotFound(),
+        UpdateResult.InvalidInput => ApiProblemResults.BadRequest("Invalid input data"),
+        UpdateResult.NotFound => ApiProblemResults.NotFound(),
         UpdateResult.Success => TypedResults.NoContent(),
-        _ => TypedResults.BadRequest("Unexpected update result")
+        _ => ApiProblemResults.BadRequest("Unexpected update result")
     };
 
     private static IResult MapArchiveResult(TodoArchiveResult result) => result switch
     {
         TodoArchiveResult.Success => TypedResults.NoContent(),
-        TodoArchiveResult.NotFound => TypedResults.NotFound(),
-        TodoArchiveResult.Forbidden => TypedResults.StatusCode(StatusCodes.Status403Forbidden),
-        _ => TypedResults.BadRequest()
+        TodoArchiveResult.NotFound => ApiProblemResults.NotFound(),
+        TodoArchiveResult.Forbidden => ApiProblemResults.Forbidden(),
+        _ => ApiProblemResults.BadRequest("Unexpected archive result.")
     };
 }
