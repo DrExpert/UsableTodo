@@ -90,11 +90,11 @@ public sealed class AuthServiceTests
             new ChangePasswordRequest("current-password", "replacement-password"));
 
         Assert.Equal(ChangePasswordStatus.Success, result.Status);
-        Assert.Equal(1, await db.Users.Where(candidate => candidate.Id == user.Id)
-            .Select(candidate => candidate.TokenVersion).SingleAsync());
+        var updatedUser = await db.Users.AsNoTracking().SingleAsync(candidate => candidate.Id == user.Id);
+        Assert.Equal(1, updatedUser.TokenVersion);
         Assert.Equal(
             PasswordVerificationStatus.Success,
-            passwordService.VerifyPassword(user, "replacement-password"));
+            passwordService.VerifyPassword(updatedUser, "replacement-password"));
 
         await service.RevokeSessionsAsync(user.Id);
 

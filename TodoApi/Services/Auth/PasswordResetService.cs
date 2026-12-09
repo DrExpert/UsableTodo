@@ -143,8 +143,7 @@ public sealed class PasswordResetService(
         var claimed = await db.PasswordResetTokens
             .Where(item => item.Id == resetToken.Id &&
                            item.UsedAtUtc == null &&
-                           item.RevokedAtUtc == null &&
-                           item.ExpiresAtUtc > now)
+                           item.RevokedAtUtc == null)
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(item => item.UsedAtUtc, now), cancellationToken);
 
