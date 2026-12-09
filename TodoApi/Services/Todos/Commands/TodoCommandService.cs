@@ -349,7 +349,7 @@ public sealed class TodoCommandService(
             todo.TodoGroupId = groupId;
         }
         if (inputTodo.ClearTodoGroup) todo.TodoGroupId = null;
-        await _todoCompletionService.HandleCompletionTransitionAsync(todo, wasCompleteBeforeTransition);
+        await _todoCompletionService.HandleCompletionTransitionAsync(todo, wasCompleteBeforeTransition, inputTodo.CompletedOn);
 
         await _db.SaveChangesAsync();
         return UpdateResult.Success;

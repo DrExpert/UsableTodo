@@ -68,4 +68,5 @@ public sealed record TodoPatchDTO(
     bool ClearRecurrenceEndDate = false,
     bool ClearTodoGroup = false,
     string? Description = null,
-    bool ClearDescription = false);
+    bool ClearDescription = false,
+    DateOnly? CompletedOn = null);

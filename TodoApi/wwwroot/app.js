@@ -314,7 +314,7 @@ async function createInvitation(event) {
 }
 
 async function revokeInvitation(id) {
-  if (!window.confirm(`${t('revokeInvitation')}?`)) return;
+  if (!await askConfirmation(`${t('revokeInvitation')}?`)) return;
   try {
     await api(`/admin/invitations/${id}`, { method: 'DELETE' });
     delete state.invitationLinks[id];
@@ -339,6 +339,27 @@ async function copyInvitationLink(id = state.invitationLinkId) {
     input.select();
     toast(input.value);
   }
+}
+
+function askConfirmation(message) {
+  return new Promise(resolve => {
+    const dialog = $('#confirmDialog');
+    const form = $('#confirmDialogForm');
+    $('#confirmDialogTitle').textContent = state.locale === 'pl' ? 'Potwierdź działanie' : 'Confirm action';
+    $('#confirmDialogMessage').textContent = message;
+    const finish = value => { dialog.close(); resolve(value); };
+    const onSubmit = event => { event.preventDefault(); cleanup(); finish(true); };
+    const onCancel = () => { cleanup(); finish(false); };
+    const cleanup = () => {
+      form.removeEventListener('submit', onSubmit);
+      dialog.removeEventListener('cancel', onCancel);
+      dialog.querySelectorAll('[data-confirm-cancel]').forEach(button => button.removeEventListener('click', onCancel));
+    };
+    form.addEventListener('submit', onSubmit);
+    dialog.addEventListener('cancel', onCancel, { once: true });
+    dialog.querySelectorAll('[data-confirm-cancel]').forEach(button => button.addEventListener('click', onCancel, { once: true }));
+    dialog.showModal();
+  });
 }
 
 function pageHeading(title, subtitle, action = '') {
@@ -392,6 +413,7 @@ function taskCard(task, context) {
   if (archived) actions = `<button class="task-action" data-task-action="restore" data-id="${task.id}" title="${escapeHtml(t('restore'))}" aria-label="${escapeHtml(t('restore'))}">↶</button>`;
   else actions = `<button class="task-action" data-task-action="edit" data-id="${task.id}" title="${escapeHtml(t('edit'))}" aria-label="${escapeHtml(t('edit'))}">✎</button><button class="task-action danger" data-task-action="archive" data-id="${task.id}" title="${escapeHtml(t('archiveTask'))}" aria-label="${escapeHtml(t('archiveTask'))}">▣</button>`;
   const canCheck = !archived && !hasSubtasks;
+  if (isOverdue && !archived && !hasSubtasks) actions = `<button class="button button-soft" data-task-action="complete-late" data-id="${task.id}">${escapeHtml(state.locale === 'pl' ? 'Zalicz' : 'Complete')}</button>` + actions;
   return `<article class="task-card ${completed ? 'is-completed' : ''} ${isOverdue ? 'is-overdue' : ''}" data-task-id="${task.id}" data-context="${context}" style="${task.todoGroupId ? groupStyle(task.todoGroupId) : ''}">${canCheck ? `<input class="task-check" type="checkbox" data-task-action="complete" data-id="${task.id}" ${completed ? 'checked' : ''} aria-label="${escapeHtml(completed ? t('reopenTask') : t('completeTask'))}" />` : '<span aria-hidden="true"></span>'}<div class="task-main"><button class="task-title" data-task-action="details" data-id="${task.id}">${escapeHtml(task.name)}</button>${task.description ? `<p class="task-description">${escapeHtml(task.description)}</p>` : ''}<div class="task-meta"><span class="task-meta-item">◷ ${dateText}</span>${task.todoGroupId ? groupPill(task.todoGroupId) : ''}${subtaskText ? `<span class="task-meta-item" data-subtask-count="${task.id}">${subtaskText}</span>` : ''}${task.recurrenceType ? `<span class="task-meta-item">↻</span>` : ''}</div></div><div class="task-actions">${actions}</div>${hasSubtasks ? `<div class="card-subtasks" data-card-subtasks="${task.id}"><span class="muted">${escapeHtml(t('loading'))}</span></div>` : ''}</article>`;
 }
 
@@ -708,7 +730,7 @@ function updateDashboardCounts() {
 }
 
 async function deleteSubtask(id) {
-  if (!confirm(t('deleteConfirm'))) return;
+  if (!await askConfirmation(t('deleteConfirm'))) return;
   try {
     await api(`/todoitems/${state.editingTask.id}/subtasks/${id}`, { method: 'DELETE' });
     state.subtasks = state.subtasks.filter(item => item.id !== id);
@@ -735,7 +757,7 @@ async function uploadAttachments(files) {
 }
 
 async function deleteAttachment(id) {
-  if (!confirm(t('deleteImageConfirm'))) return;
+  if (!await askConfirmation(t('deleteImageConfirm'))) return;
   try {
     await api(`/todoitems/${state.editingTask.id}/attachments/${id}`, { method: 'DELETE' });
     state.attachments = state.attachments.filter(item => item.id !== id);
@@ -747,13 +769,23 @@ async function taskAction(action, id, checked = null) {
   const task = [...state.active, ...state.open, ...state.overdue, ...state.completed, ...state.archived].find(item => item.id === Number(id));
   if (!task) return;
   try {
+    if (action === 'complete-late') {
+      const dialog = $('#completionDateDialog');
+      $('#completionDateTitle').textContent = task.name;
+      $('#completionDateLabel').textContent = state.locale === 'pl' ? 'Data zaliczenia' : 'Completion date';
+      $('#completionDateInput').value = todayISO();
+      $('#completionDateMessage').textContent = '';
+      dialog.dataset.taskId = String(id);
+      dialog.showModal();
+      return;
+    }
     if (action === 'details') { await showTaskDetails(task); return; }
     if (action === 'edit') { openTaskDialog(task); return; }
     if (action === 'complete') {
       await api(`/todoitems/${id}`, { method: 'PATCH', body: JSON.stringify({ IsComplete: Boolean(checked) }) });
       toast(checked ? t('taskCompleted') : t('taskReopened'));
     } else if (action === 'archive') {
-      if (!confirm(t('archiveConfirm'))) return;
+      if (!await askConfirmation(t('archiveConfirm'))) return;
       await api(`/todoitems/${id}`, { method: 'DELETE' });
       toast(t('taskArchived'));
     } else if (action === 'restore') {
@@ -762,6 +794,28 @@ async function taskAction(action, id, checked = null) {
     }
     await loadData();
   } catch (error) { toast(error.message || t('requestFailed')); await loadData(); }
+}
+
+async function submitCompletionDate(event) {
+  event.preventDefault();
+  const dateInput = $('#completionDateInput');
+  if (!dateInput.value || !dateInput.checkValidity()) {
+    $('#completionDateMessage').textContent = state.locale === 'pl' ? 'Wybierz prawidłową datę.' : 'Choose a valid date.';
+    return;
+  }
+  $('#completionDateMessage').textContent = '';
+  const dialog = $('#completionDateDialog');
+  const taskId = Number(dialog.dataset.taskId);
+  const submit = dialog.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  try {
+    await api(`/todoitems/${taskId}`, { method: 'PATCH', body: JSON.stringify({ IsComplete: true, CompletedOn: dateInput.value }) });
+    dialog.close();
+    await loadData();
+    toast(t('taskCompleted'));
+  } catch (error) {
+    $('#completionDateMessage').textContent = error.message || t('requestFailed');
+  } finally { submit.disabled = false; }
 }
 
 function openGroupDialog() {
@@ -829,6 +883,7 @@ function bindEvents() {
   $('#topAddTask').addEventListener('click', () => openTaskDialog());
   $('#addGroupShortcut').addEventListener('click', openGroupDialog);
   $('#groupForm').addEventListener('submit', saveGroup);
+  $('#completionDateForm').addEventListener('submit', submitCompletionDate);
   $('#taskForm').addEventListener('submit', saveTask);
   $('#taskRecurrence').addEventListener('change', () => configureRecurrenceFields(true));
   $('#addSubtaskButton').addEventListener('click', addSubtask);

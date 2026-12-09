@@ -132,6 +132,21 @@
       <div class="modal-footer"><span></span><div><button type="button" class="button button-ghost" data-close-dialog="groupDialog" data-i18n="cancel">Anuluj</button><button class="button button-primary" type="submit" data-i18n="create">Utwórz</button></div></div>
     </form>
   </dialog>
+  <dialog id="completionDateDialog" class="modal group-modal">
+    <form id="completionDateForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow" data-i18n="overdue">ZALEGŁE</p><h2 id="completionDateTitle">Zalicz zadanie</h2></div><button type="button" class="icon-button" data-close-dialog="completionDateDialog" aria-label="Zamknij">×</button></div>
+      <label class="field"><span id="completionDateLabel">Data zaliczenia</span><input id="completionDateInput" type="date" required /></label>
+      <p id="completionDateMessage" class="form-message" role="status"></p>
+      <div class="modal-footer"><span></span><div><button type="button" class="button button-ghost" data-close-dialog="completionDateDialog">Anuluj</button><button type="submit" class="button button-primary">Zatwierdź</button></div></div>
+    </form>
+  </dialog>
+  <dialog id="confirmDialog" class="modal group-modal">
+    <form id="confirmDialogForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow" data-i18n="workspace">PRZESTRZEŃ</p><h2 id="confirmDialogTitle">Potwierdź</h2></div><button type="button" class="icon-button" data-confirm-cancel aria-label="Zamknij">×</button></div>
+      <p id="confirmDialogMessage" class="confirm-dialog-message"></p>
+      <div class="modal-footer"><span></span><div><button type="button" class="button button-ghost" data-confirm-cancel>Anuluj</button><button type="submit" class="button button-primary" data-confirm-accept>Potwierdź</button></div></div>
+    </form>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

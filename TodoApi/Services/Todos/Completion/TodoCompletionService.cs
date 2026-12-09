@@ -9,19 +9,19 @@ public sealed class TodoCompletionService(
     IRecurringTaskService recurringTaskService,
     TimeProvider timeProvider) : ITodoCompletionService
 {
-    public async Task HandleCompletionTransitionAsync(Todo todo, bool wasCompleteBeforeTransition)
+    public async Task HandleCompletionTransitionAsync(Todo todo, bool wasCompleteBeforeTransition, DateOnly? completedOn = null)
     {
         if (wasCompleteBeforeTransition || !todo.IsComplete)
             return;
 
         var completedAt = timeProvider.GetLocalNow();
-        var completedOn = DateOnly.FromDateTime(completedAt.DateTime);
+        var completionDate = completedOn ?? DateOnly.FromDateTime(completedAt.DateTime);
 
         await taskOutcomeService.RecordCompletionAsync(
             todo,
-            completedOn,
+            completionDate,
             completedAt.ToUniversalTime());
 
-        await recurringTaskService.OnTodoCompletedAsync(todo.Id, completedOn);
+        await recurringTaskService.OnTodoCompletedAsync(todo.Id, completionDate);
     }
 }
