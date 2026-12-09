@@ -10,4 +10,5 @@ public interface ITodoQueryService
     Task<TodoPageDTO> GetAllCompletedTodosAsync(int userId, int? afterId, int pageSize);
     Task<TodoPageDTO> GetArchivedTodosAsync(int userId, int? afterId, int pageSize);
     Task<TodoItemDTO?> GetTodoAsync(int id, int userId);
+    Task<IReadOnlyList<ScheduledOccurrencePreviewDTO>> GetScheduledOccurrencePreviewsAsync(int userId);
 }

@@ -131,6 +131,10 @@ button { cursor: pointer; }
 .task-title { font-size: 16px; }
 .task-description { font-size: 13px; line-height: 1.6; -webkit-line-clamp: 3; }
 .task-meta { font-size: 12px; margin-top: 12px; }
+.scheduled-preview-section { margin-top: 26px; }
+.scheduled-preview-mark { width: 20px; height: 20px; display: grid; place-items: center; margin-top: 1px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); font-size: 14px; }
+.scheduled-preview-title { cursor: default; }
+.scheduled-preview-badge { padding: 5px 9px; border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line)); border-radius: 999px; background: var(--surface); color: var(--accent-strong); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .task-card { --group-hue: 255; position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 15px 15px 14px 16px; border: 1px solid var(--line); border-left: 3px solid hsl(var(--group-hue) 58% 53%); border-radius: 13px; background: var(--surface); cursor: pointer; transition: box-shadow .15s, transform .15s, border-color .15s; }
 .task-card:hover { box-shadow: 0 6px 20px rgba(32, 45, 70, .07); transform: translateY(-1px); }
 .task-card.is-overdue { border-left-color: var(--rose-ink); }
@@ -261,6 +265,8 @@ button { cursor: pointer; }
   .page-content { padding: 30px 20px 55px; }
 }
 @media (max-width: 560px) {
+  .scheduled-preview-card { grid-template-columns: 19px minmax(0, 1fr); }
+  .scheduled-preview-card .task-actions { grid-column: 2; justify-content: flex-start; }
   .invitation-card { align-items: flex-start; flex-direction: column; gap: 12px; padding: 14px; }
   .invitation-card-actions { width: 100%; }
   .invitation-card-actions .button { flex: 1; }

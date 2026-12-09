@@ -17,7 +17,8 @@ public sealed record TodoItemDTO(
     int? RecurrenceInterval = null,
     int? RecurrenceDayOfMonth = null,
     DateOnly? RecurrenceEndDate = null,
-    string? Description = null);
+    string? Description = null,
+    DateOnly? ScheduledDate = null);
 
 public sealed record CreateTodoRequest(
     string Name,
@@ -50,6 +51,15 @@ public sealed record ReplaceTodoRequest(
 public sealed record TodoPageDTO(
     List<TodoItemDTO> Items,
     int? NextAfterId);
+
+public sealed record ScheduledOccurrencePreviewDTO(
+    int RecurringSeriesId,
+    string Name,
+    string? Description,
+    int? TodoGroupId,
+    DateOnly ScheduledDate,
+    DateOnly? DueDate,
+    RecurrenceType RecurrenceType);
 
 public sealed record TodoPatchDTO(
     string? Name = null,

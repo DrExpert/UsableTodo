@@ -24,6 +24,52 @@ private readonly TimeProvider _timeProvider = timeProvider;
 public Task<TodoPageDTO> GetActiveAndScheduledTodosAsync(int userId, int? afterId, int pageSize) =>
     GetOpenTodoPageAsync(userId, afterId, pageSize, OpenTodoList.ActiveAndScheduled);
 
+public async Task<IReadOnlyList<ScheduledOccurrencePreviewDTO>> GetScheduledOccurrencePreviewsAsync(int userId)
+{
+    var today = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
+    var accessibleDefinitions = await _db.AccessibleNonArchivedTodos(userId)
+        .Select(todo => todo.TaskDefinitionKey)
+        .Distinct()
+        .ToListAsync();
+    if (accessibleDefinitions.Count == 0)
+        return [];
+
+    var series = await _db.RecurringSeries
+        .Where(item => item.IsActive &&
+            item.AnchorMode == RecurrenceAnchorMode.FromSchedule &&
+            item.NextScheduledDate > today &&
+            (item.EndDate == null || item.NextScheduledDate <= item.EndDate) &&
+            accessibleDefinitions.Contains(item.TaskDefinitionKey))
+        .Include(item => item.Occurrences)
+        .ToListAsync();
+
+    var templates = await _db.AccessibleNonArchivedTodos(userId)
+        .Where(todo => accessibleDefinitions.Contains(todo.TaskDefinitionKey))
+        .Include(todo => todo.RecurrenceOccurrence)
+        .AsNoTracking()
+        .ToListAsync();
+
+    return series
+        .Where(item => !item.Occurrences.Any(occurrence =>
+            occurrence.Status == RecurrenceOccurrenceStatus.Pending &&
+            occurrence.ScheduledDate == item.NextScheduledDate))
+        .Select(item =>
+        {
+            var template = templates.FirstOrDefault(todo => todo.TaskDefinitionKey == item.TaskDefinitionKey);
+            return template is null ? null : new ScheduledOccurrencePreviewDTO(
+                item.Id, template.Name, template.Description, template.TodoGroupId,
+                item.NextScheduledDate,
+                template.DueDate is DateOnly due && template.StartDate is DateOnly start
+                    ? due.AddDays(item.NextScheduledDate.DayNumber - start.DayNumber)
+                    : null,
+                item.RecurrenceType);
+        })
+        .Where(preview => preview is not null)
+        .Select(preview => preview!)
+        .OrderBy(preview => preview.ScheduledDate)
+        .ToList();
+}
+
 public Task<TodoPageDTO> GetAllCompletedTodosAsync(int userId, int? afterId, int pageSize)
 {
     var query = _db.AccessibleNonArchivedTodos(userId)

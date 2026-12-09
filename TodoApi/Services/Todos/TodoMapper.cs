@@ -35,7 +35,8 @@ internal static class TodoMapper
             todo.RecurrenceOccurrence == null || !todo.RecurrenceOccurrence.RecurringSeries.IsActive
                 ? (DateOnly?)null
                 : todo.RecurrenceOccurrence.RecurringSeries.EndDate,
-            todo.Description);
+            todo.Description,
+            todo.RecurrenceOccurrence == null ? (DateOnly?)null : todo.RecurrenceOccurrence.ScheduledDate);
 
     private static readonly Func<Todo, TodoItemDTO> ToDto = ToDtoExpression.Compile();
 

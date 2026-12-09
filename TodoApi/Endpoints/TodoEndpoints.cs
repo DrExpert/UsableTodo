@@ -21,6 +21,7 @@ public static class TodoEndpoints
         todos.MapGet("/active", GetActiveTodos);
         todos.MapGet("/overdue", GetOverdueTodos);
         todos.MapGet("/archived", GetArchivedTodos);
+        todos.MapGet("/scheduled-occurrences", GetScheduledOccurrencePreviews);
         todos.MapGet("/{id:int}/history", GetTaskHistory);
         todos.MapPost("/", PostTodo);
         todos.MapPut("/{id:int}", PutTodo);
@@ -28,6 +29,16 @@ public static class TodoEndpoints
         todos.MapDelete("/{id:int}", ArchiveTodo);
         todos.MapPost("/{id:int}/restore", RestoreTodo);
         return endpoints;
+    }
+
+    private static async Task<IResult> GetScheduledOccurrencePreviews(
+        ClaimsPrincipal user,
+        ITodoQueryService todoService)
+    {
+        if (!EndpointUser.TryGetUserId(user, out var userId))
+            return TypedResults.Unauthorized();
+
+        return TypedResults.Ok(await todoService.GetScheduledOccurrencePreviewsAsync(userId));
     }
 
     private static Task<IResult> GetActiveAndScheduledTodos(

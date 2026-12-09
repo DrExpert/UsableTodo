@@ -25,6 +25,7 @@ const state = {
   groups: [],
   active: [],
   open: [],
+  scheduledPreviews: [],
   overdue: [],
   completed: [],
   archived: [],
@@ -203,11 +204,12 @@ async function handleInvitationSubmit(event) {
 
 async function loadData() {
   $('#pageContent').innerHTML = `<div class="empty-state"><p>${escapeHtml(t('loading'))}</p></div>`;
-  const [groups, open, active, overdue, completed, archived] = await Promise.all([
-    api('/todogroups/'), fetchAll('/todoitems/'), fetchAll('/todoitems/active'), fetchAll('/todoitems/overdue'), fetchAll('/todoitems/complete'), fetchAll('/todoitems/archived')
+  const [groups, open, active, overdue, completed, archived, scheduledPreviews] = await Promise.all([
+    api('/todogroups/'), fetchAll('/todoitems/'), fetchAll('/todoitems/active'), fetchAll('/todoitems/overdue'), fetchAll('/todoitems/complete'), fetchAll('/todoitems/archived'), api('/todoitems/scheduled-occurrences')
   ]);
   state.groups = groups;
   state.open = open;
+  state.scheduledPreviews = scheduledPreviews;
   state.active = active;
   state.overdue = overdue;
   state.completed = completed;
@@ -258,7 +260,7 @@ function renderCurrentView() {
   if (state.view === 'dashboard') { renderDashboard(); loadRenderedSubtasks(); return; }
   const [titleKey, subtitleKey] = viewInfo[state.view] || viewInfo.active;
   const list = state.view === 'active' ? state.active : state.view === 'upcoming' ? getUpcoming() : state.view === 'overdue' ? state.overdue : state.view === 'completed' ? state.completed : state.archived;
-  page.innerHTML = `${pageHeading(t(titleKey), t(subtitleKey))}<div class="section-block"><div class="task-list">${renderTaskList(list, state.view)}</div></div>`;
+  page.innerHTML = `${pageHeading(t(titleKey), t(subtitleKey))}<div class="section-block"><div class="task-list">${state.view === 'upcoming' ? renderUpcomingList(list) : renderTaskList(list, state.view)}</div></div>`;
   loadRenderedSubtasks();
 }
 
@@ -368,7 +370,28 @@ function pageHeading(title, subtitle, action = '') {
 
 function getUpcoming() {
   const today = todayISO();
-  return state.open.filter(task => task.startDate && task.startDate > today).sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
+  const tasks = state.open.filter(task => {
+    const plannedDate = task.scheduledDate || task.startDate;
+    return plannedDate && plannedDate > today;
+  });
+  const actualInstances = new Set(tasks.map(task => `${task.name}|${task.scheduledDate || task.startDate}`));
+  const previews = state.scheduledPreviews
+    .filter(item => item.scheduledDate > today && !actualInstances.has(`${item.name}|${item.scheduledDate}`))
+    .map(item => ({ ...item, isScheduledPreview: true, startDate: item.scheduledDate }));
+  return [...tasks, ...previews].sort((a, b) =>
+    (a.scheduledDate || a.startDate).localeCompare(b.scheduledDate || b.startDate));
+}
+
+function renderScheduledPreview(item) {
+  const badge = state.locale === 'pl' ? 'Z harmonogramu' : 'From schedule';
+  return `<article class="task-card scheduled-preview-card" style="${item.todoGroupId ? groupStyle(item.todoGroupId) : ''}"><span class="scheduled-preview-mark" aria-hidden="true">↻</span><div class="task-main"><span class="task-title scheduled-preview-title">${escapeHtml(item.name)}</span>${item.description ? `<p class="task-description">${escapeHtml(item.description)}</p>` : ''}<div class="task-meta"><span class="task-meta-item">◷ ${escapeHtml(state.locale === 'pl' ? 'Termin' : 'Scheduled')}: ${formatTaskDate(item.scheduledDate)}</span>${item.dueDate ? `<span class="task-meta-item">${escapeHtml(t('due'))}: ${formatTaskDate(item.dueDate)}</span>` : ''}${item.todoGroupId ? groupPill(item.todoGroupId) : ''}</div></div><div class="task-actions"><span class="scheduled-preview-badge">${escapeHtml(badge)}</span></div></article>`;
+}
+
+function renderUpcomingList(items, limit = Infinity) {
+  if (!items.length) return renderTaskList([], 'upcoming', 'noUpcoming');
+  return items.slice(0, limit).map(item => item.isScheduledPreview
+    ? renderScheduledPreview(item)
+    : taskCard(item, 'upcoming')).join('');
 }
 
 function renderDashboard() {
@@ -380,7 +403,7 @@ function renderDashboard() {
   const upcoming = getUpcoming();
   const notice = state.overdue.length ? `<div class="notice"><div class="notice-copy"><span class="notice-icon">!</span><div><strong>${state.overdue.length} ${escapeHtml(t('overdueTitle'))}</strong><span>${escapeHtml(t('overdueCopy'))}</span></div></div><button class="button button-soft" data-go-view="overdue">${escapeHtml(t('openOverdue'))}</button></div>` : '';
   const action = `<button class="button button-primary" data-new-task>${escapeHtml(t('newTask'))} <span>＋</span></button>`;
-  $('#pageContent').innerHTML = `${pageHeading(t('dashboard'), t('dashboardSubtitle'), action)}<div class="stats-row"><article class="stat-card"><div><p>${escapeHtml(t('activeCount'))}</p><strong data-stat-count="active">${state.active.length}</strong></div><span class="stat-icon">☷</span></article><article class="stat-card stat-danger"><div><p>${escapeHtml(t('overdueCount'))}</p><strong data-stat-count="overdue">${state.overdue.length}</strong></div><span class="stat-icon">!</span></article><article class="stat-card stat-success"><div><p>${escapeHtml(t('groupCount'))}</p><strong>${state.groups.length}</strong></div><span class="stat-icon">◎</span></article></div>${notice}<div class="content-columns"><div><section class="section-block"><div class="section-title-row"><div><h2>${escapeHtml(t('dueToday'))}</h2><p class="muted">${escapeHtml(t('dueTodayCopy'))}</p></div><button class="text-button" data-go-view="active">${escapeHtml(t('seeAll'))}</button></div><div class="task-list">${renderTaskList(todays.slice(0, 6), 'active', 'noActive')}</div></section><section class="section-block"><div class="section-title-row"><div><h2>${escapeHtml(t('upcomingShort'))}</h2><p class="muted">${escapeHtml(t('upcomingCopy'))}</p></div><button class="text-button" data-go-view="upcoming">${escapeHtml(t('seeAll'))}</button></div><div class="task-list">${renderTaskList(upcoming.slice(0, 4), 'upcoming', 'noUpcoming')}</div></section></div><aside><section class="section-block"><div class="section-title-row"><h2>${escapeHtml(t('yourGroups'))}</h2><button class="text-button" data-go-view="groups">${escapeHtml(t('seeAll'))}</button></div>${state.groups.length ? `<div class="task-list">${state.groups.slice(0, 5).map(group => `<button class="group-nav-link" style="${groupStyle(group.id)};min-height:48px;padding:0 12px;border:1px solid var(--line);background:var(--surface)" data-group-view="${group.id}"><span class="group-dot"></span><span class="group-label" style="flex:1">${escapeHtml(group.name)}</span><span class="muted">${group.memberCount} ${escapeHtml(t('people'))}</span></button>`).join('')}</div>` : emptyState('noGroups', 'noGroupsCopy', 'createFirstGroup', 'groups')}</section></aside></div>`;
+  $('#pageContent').innerHTML = `${pageHeading(t('dashboard'), t('dashboardSubtitle'), action)}<div class="stats-row"><article class="stat-card"><div><p>${escapeHtml(t('activeCount'))}</p><strong data-stat-count="active">${state.active.length}</strong></div><span class="stat-icon">☷</span></article><article class="stat-card stat-danger"><div><p>${escapeHtml(t('overdueCount'))}</p><strong data-stat-count="overdue">${state.overdue.length}</strong></div><span class="stat-icon">!</span></article><article class="stat-card stat-success"><div><p>${escapeHtml(t('groupCount'))}</p><strong>${state.groups.length}</strong></div><span class="stat-icon">◎</span></article></div>${notice}<div class="content-columns"><div><section class="section-block"><div class="section-title-row"><div><h2>${escapeHtml(t('dueToday'))}</h2><p class="muted">${escapeHtml(t('dueTodayCopy'))}</p></div><button class="text-button" data-go-view="active">${escapeHtml(t('seeAll'))}</button></div><div class="task-list">${renderTaskList(todays.slice(0, 6), 'active', 'noActive')}</div></section><section class="section-block"><div class="section-title-row"><div><h2>${escapeHtml(t('upcomingShort'))}</h2><p class="muted">${escapeHtml(t('upcomingCopy'))}</p></div><button class="text-button" data-go-view="upcoming">${escapeHtml(t('seeAll'))}</button></div><div class="task-list">${renderUpcomingList(upcoming, 4)}</div></section></div><aside><section class="section-block"><div class="section-title-row"><h2>${escapeHtml(t('yourGroups'))}</h2><button class="text-button" data-go-view="groups">${escapeHtml(t('seeAll'))}</button></div>${state.groups.length ? `<div class="task-list">${state.groups.slice(0, 5).map(group => `<button class="group-nav-link" style="${groupStyle(group.id)};min-height:48px;padding:0 12px;border:1px solid var(--line);background:var(--surface)" data-group-view="${group.id}"><span class="group-dot"></span><span class="group-label" style="flex:1">${escapeHtml(group.name)}</span><span class="muted">${group.memberCount} ${escapeHtml(t('people'))}</span></button>`).join('')}</div>` : emptyState('noGroups', 'noGroupsCopy', 'createFirstGroup', 'groups')}</section></aside></div>`;
 }
 
 function emptyState(titleKey, copyKey, buttonKey, action) {
@@ -407,12 +430,16 @@ function taskCard(task, context) {
   const isOverdue = context === 'overdue';
   const archived = context === 'archived';
   const hasSubtasks = task.subtasksCount > 0;
-  const dateText = task.dueDate ? `${escapeHtml(t('due'))}: ${formatTaskDate(task.dueDate)}` : task.startDate ? `${escapeHtml(t('starts'))}: ${formatTaskDate(task.startDate)}` : t('noDate');
+  const plannedDate = task.scheduledDate || task.startDate;
+  const dateText = task.dueDate ? `${escapeHtml(t('due'))}: ${formatTaskDate(task.dueDate)}` : plannedDate ? `${escapeHtml(t('starts'))}: ${formatTaskDate(plannedDate)}` : t('noDate');
   const subtaskText = task.subtasksCount ? `☑ ${task.completedSubtasksCount}/${task.subtasksCount}` : '';
   let actions = '';
   if (archived) actions = `<button class="task-action" data-task-action="restore" data-id="${task.id}" title="${escapeHtml(t('restore'))}" aria-label="${escapeHtml(t('restore'))}">↶</button>`;
   else actions = `<button class="task-action" data-task-action="edit" data-id="${task.id}" title="${escapeHtml(t('edit'))}" aria-label="${escapeHtml(t('edit'))}">✎</button><button class="task-action danger" data-task-action="archive" data-id="${task.id}" title="${escapeHtml(t('archiveTask'))}" aria-label="${escapeHtml(t('archiveTask'))}">▣</button>`;
-  const canCheck = !archived && !hasSubtasks;
+  const isFutureFromCompletion = context === 'upcoming' &&
+    task.recurrenceAnchorMode === 1 &&
+    task.scheduledDate > todayISO();
+  const canCheck = !archived && !hasSubtasks && !isFutureFromCompletion;
   if (isOverdue && !archived && !hasSubtasks) actions = `<button class="button button-soft" data-task-action="complete-late" data-id="${task.id}">${escapeHtml(state.locale === 'pl' ? 'Zalicz' : 'Complete')}</button>` + actions;
   return `<article class="task-card ${completed ? 'is-completed' : ''} ${isOverdue ? 'is-overdue' : ''}" data-task-id="${task.id}" data-context="${context}" style="${task.todoGroupId ? groupStyle(task.todoGroupId) : ''}">${canCheck ? `<input class="task-check" type="checkbox" data-task-action="complete" data-id="${task.id}" ${completed ? 'checked' : ''} aria-label="${escapeHtml(completed ? t('reopenTask') : t('completeTask'))}" />` : '<span aria-hidden="true"></span>'}<div class="task-main"><button class="task-title" data-task-action="details" data-id="${task.id}">${escapeHtml(task.name)}</button>${task.description ? `<p class="task-description">${escapeHtml(task.description)}</p>` : ''}<div class="task-meta"><span class="task-meta-item">◷ ${dateText}</span>${task.todoGroupId ? groupPill(task.todoGroupId) : ''}${subtaskText ? `<span class="task-meta-item" data-subtask-count="${task.id}">${subtaskText}</span>` : ''}${task.recurrenceType ? `<span class="task-meta-item">↻</span>` : ''}</div></div><div class="task-actions">${actions}</div>${hasSubtasks ? `<div class="card-subtasks" data-card-subtasks="${task.id}"><span class="muted">${escapeHtml(t('loading'))}</span></div>` : ''}</article>`;
 }
@@ -433,15 +460,17 @@ async function loadRenderedSubtasks() {
 function renderCardSubtasks(taskId, subtasks) {
   if (!subtasks.length) return '';
   const archived = state.archived.some(task => task.id === taskId);
-  return subtasks.map(item => `<label class="card-subtask ${item.isCompleted ? 'is-done' : ''}"><input type="checkbox" data-card-subtask="${item.id}" data-task-id="${taskId}" ${item.isCompleted ? 'checked' : ''} ${archived ? 'disabled' : ''} /><span>${escapeHtml(item.title)}</span></label>`).join('');
+  const upcoming = getUpcoming().some(task => task.id === taskId);
+  return subtasks.map(item => `<label class="card-subtask ${item.isCompleted ? 'is-done' : ''}"><input type="checkbox" data-card-subtask="${item.id}" data-task-id="${taskId}" ${item.isCompleted ? 'checked' : ''} ${archived || upcoming ? 'disabled' : ''} /><span>${escapeHtml(item.title)}</span></label>`).join('');
 }
 
 function renderDetailSubtasks(taskId, subtasks) {
   if (!subtasks.length) return `<p class="muted">${escapeHtml(t('noSubtasks'))}</p>`;
   const archived = state.archived.some(task => task.id === taskId);
+  const upcoming = getUpcoming().some(task => task.id === taskId);
   const done = subtasks.filter(item => item.isCompleted).length;
   $('#detailSubtaskProgress').textContent = `${done}/${subtasks.length} ${t('subtaskProgress')}`;
-  return subtasks.map(item => `<label class="subtask-row ${item.isCompleted ? 'is-done' : ''}"><input type="checkbox" data-detail-subtask="${item.id}" data-task-id="${taskId}" ${item.isCompleted ? 'checked' : ''} ${archived ? 'disabled' : ''} /><span class="subtask-title">${escapeHtml(item.title)}</span></label>`).join('');
+  return subtasks.map(item => `<label class="subtask-row ${item.isCompleted ? 'is-done' : ''}"><input type="checkbox" data-detail-subtask="${item.id}" data-task-id="${taskId}" ${item.isCompleted ? 'checked' : ''} ${archived || upcoming ? 'disabled' : ''} /><span class="subtask-title">${escapeHtml(item.title)}</span></label>`).join('');
 }
 
 async function showTaskDetails(task) {
