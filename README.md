@@ -27,7 +27,7 @@ The application includes a browser UI and a JSON API. The API is documented sepa
 - Recurrence anchored to the schedule or to task completion.
 - Task history, yearly statistics, and monthly aggregation of older history.
 - A browser UI served by the API and a documented JSON API for other clients.
-- Invite-only account creation with an optional SMTP delivery path.
+- Invite-only account creation and password reset (self-service email when SMTP is configured, or admin-issued one-time links without SMTP).
 
 ## How data moves through the system
 
@@ -110,7 +110,7 @@ flowchart TD
 
 ### Tasks and subtasks
 
-A task can have a description, start date, due date, group, recurrence rule, and ordered subtasks. When a task has subtasks, completing every subtask completes the parent task. A parent with incomplete subtasks cannot be marked complete directly. Adding a subtask to a completed task reopens the parent.
+A task can have a description, start date, due date, group, recurrence rule, and ordered subtasks. When a task has subtasks, completing every subtask completes the parent task. A parent with incomplete subtasks cannot be marked complete directly. Tasks with a future start or scheduled date cannot be completed before that date. Adding a subtask to a completed task reopens the parent.
 
 ### Groups
 
@@ -146,7 +146,7 @@ Deleting a task from the UI archives it; it does not hard-delete the task. An un
 
 These are concise architecture decision records kept in the README so the rationale is visible alongside the project overview.
 
-Implemented controls include 15–128 character passwords hashed with ASP.NET Core Identity's password hasher and a separately configured pepper; a signed JWT in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie; antiforgery validation for state-changing requests; token-version checks for logout and password-change revocation; generic login failures; rate limiting; and security response headers (CSP, HSTS outside Development, `nosniff`, referrer policy, and permissions policy). Invitation tokens are random, single-use, time-limited, and stored as hashes. Image uploads are size-limited, signature-checked, stored outside `wwwroot`, and served through authorized endpoints.
+Implemented controls include 15–128 character passwords hashed with ASP.NET Core Identity's password hasher and a separately configured pepper; a signed JWT in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie; antiforgery validation for state-changing requests; token-version checks for logout and password-change revocation; generic login failures; rate limiting; and security response headers (CSP, HSTS outside Development, `nosniff`, referrer policy, and permissions policy). Invitation and password-reset tokens are random, single-use, time-limited, and stored as SHA-256 hashes; password changes and resets revoke active sessions. Image uploads are size-limited, signature-checked, stored outside `wwwroot`, and served through authorized endpoints.
 
 These are OWASP-informed controls, not a claim of full OWASP or ASVS compliance.
 
@@ -160,7 +160,7 @@ These are OWASP-informed controls, not a claim of full OWASP or ASVS compliance.
 
 ### Invite-only onboarding and optional SMTP
 
-**Context:** A home installation should not need an email server just to start, and public registration should not expose account existence. **Decision:** Bootstrap the first administrator from secrets only when there are no users; create later accounts through single-use, expiring invitations. SMTP is an optional delivery channel for those links. **Trade-off:** Without SMTP, an administrator shares the link manually; there is no self-service password-reset email flow.
+**Context:** A home installation should not need an email server just to start, and public registration should not expose account existence. **Decision:** Bootstrap the first administrator from secrets only when there are no users; create later accounts through single-use, expiring invitations. SMTP is an optional delivery channel for invitation and self-service password-reset links. **Trade-off:** Without SMTP, an administrator shares invitation and one-time password-reset links manually.
 
 ### Explicit recurrence processing and durable history
 
@@ -247,7 +247,7 @@ For production, provide secrets through the hosting environment's secret mechani
 
 ## Current limitations
 
-- There is no MFA or self-service password-reset flow. Without SMTP, administrators share invitations manually.
+- There is no MFA. Without SMTP, self-service password-reset emails are unavailable and administrators share invitations and one-time reset links manually.
 - SMTP delivery uses an in-memory queue; a process restart can discard a queued message. The invitation link remains available to the administrator when it is created.
 - Authentication rate limiting is process-local and keyed by client IP. A multi-instance deployment needs shared rate limiting and correctly configured trusted proxies.
 - The checked-in `AllowedHosts` value is `*`; set an explicit host allowlist for a deployed instance.

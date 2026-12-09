@@ -21,10 +21,13 @@ This document describes the HTTP API exposed by the application, including the D
 | `GET` | `/auth/session` | Session | `200` · `AuthResponse` | `401` |
 | `POST` | `/auth/logout` | Session optional + CSRF | `204` · no body | Always clears the cookie |
 | `POST` | `/auth/password` | Session + CSRF | `204` · no body | `400`, `401` |
+| `POST` | `/auth/password-reset/request` | Public + CSRF | `204` · no body | `400` when SMTP is not configured |
+| `POST` | `/auth/password-reset/confirm` | Reset token + CSRF | `204` · no body | `400` |
 | `POST` | `/auth/invitations/accept` | Invitation token + CSRF | `204` · no body | generic `400` |
 | `GET` | `/admin/invitations` | Administrator | `200` · `InvitationResponse[]` | — |
 | `POST` | `/admin/invitations` | Administrator + CSRF | `201` · `InvitationCreatedResponse` | `400` |
 | `DELETE` | `/admin/invitations/{id}` | Administrator + CSRF | `204` · no body | `404` |
+| `POST` | `/admin/password-resets` | Administrator + CSRF | `201` · `PasswordResetCreatedResponse` | `400` |
 
 ### Authentication DTOs
 
@@ -53,8 +56,13 @@ Passwords are limited to 15–128 characters. Login failure does not distinguish
 #### `CsrfTokenResponse`
 
 ```json
-{ "requestToken": "<antiforgery-request-token>" }
+{
+  "requestToken": "<antiforgery-request-token>",
+  "passwordResetEmailEnabled": false
+}
 ```
+
+`passwordResetEmailEnabled` indicates whether SMTP is configured for self-service password reset emails.
 
 #### `ChangePasswordRequest`
 
@@ -66,6 +74,51 @@ Passwords are limited to 15–128 characters. Login failure does not distinguish
 ```
 
 The new password must be 15–128 characters and differ from the current password. Success revokes the existing session; sign in again to continue.
+
+#### `RequestPasswordResetRequest`
+
+```json
+{
+  "email": "person@example.com"
+}
+```
+
+Available only when SMTP is configured (`passwordResetEmailEnabled: true`). Always returns `204` regardless of whether the email exists, queuing a 30-minute single-use reset link if a verified account matches.
+
+#### `ConfirmPasswordResetRequest`
+
+```json
+{
+  "token": "<one-time-hex-token>",
+  "newPassword": "a-new-passphrase-of-at-least-15-chars"
+}
+```
+
+Consumes the reset token atomically, updates the password (15–128 characters), and increments the user's `TokenVersion` to revoke all active sessions.
+
+#### `AdminCreatePasswordResetRequest`
+
+```json
+{
+  "email": "person@example.com",
+  "expiresInHours": 24
+}
+```
+
+`expiresInHours` is optional, defaults to 24, and must be between 1 and 24.
+
+#### `PasswordResetCreatedResponse`
+
+```json
+{
+  "id": 7,
+  "token": "<one-time-hex-token>",
+  "email": "person@example.com",
+  "expiresAtUtc": "2026-12-10T12:00:00+00:00"
+}
+```
+
+The raw token is returned once when created (with `Cache-Control: no-store`); the database stores only its SHA-256 hash.
 
 ### Invitation DTOs
 
