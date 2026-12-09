@@ -26,6 +26,8 @@ public sealed class TodoCommandService(
             member.TodoGroupId == groupId &&
             member.UserId == userId);
 
+    private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
+
     private async Task<bool> HasIncompleteSubtasksAsync(int todoId) =>
         await _db.TodoSubtasks.AnyAsync(s => s.TodoId == todoId && !s.IsCompleted);
 
@@ -61,6 +63,9 @@ public sealed class TodoCommandService(
 
         if (todo.RecurrenceType != RecurrenceType.None && todo.IsComplete)
             return CreateTodoResult.Invalid("A recurring todo must be created incomplete.");
+
+        if (todo.IsComplete && TodoInputValidator.IsScheduledInFuture(todo.StartDate, Today()))
+            return CreateTodoResult.Invalid("Cannot complete a task before its start date.");
 
         if (!TodoInputValidator.TryNormalizeName(todo.Name, out var trimmed))
             return CreateTodoResult.Invalid("Name must be 1-200 characters long.");
@@ -174,6 +179,15 @@ public sealed class TodoCommandService(
         if (inputTodo.IsComplete && await HasIncompleteSubtasksAsync(todo.Id))
             return UpdateResult.InvalidInput;
 
+        if (inputTodo.IsComplete &&
+            !todo.IsComplete &&
+            TodoInputValidator.IsScheduledInFuture(
+                todo.RecurrenceOccurrence?.ScheduledDate ?? inputTodo.StartDate,
+                Today()))
+        {
+            return UpdateResult.InvalidInput;
+        }
+
         var wasCompleteBeforeTransition = todo.IsComplete;
 
         todo.Name = trimmed;
@@ -248,6 +262,15 @@ public sealed class TodoCommandService(
 
         if (inputTodo.IsComplete is true && await HasIncompleteSubtasksAsync(todo.Id))
             return UpdateResult.InvalidInput;
+
+        if (inputTodo.IsComplete is true &&
+            !todo.IsComplete &&
+            TodoInputValidator.IsScheduledInFuture(
+                todo.RecurrenceOccurrence?.ScheduledDate ?? todo.StartDate,
+                Today()))
+        {
+            return UpdateResult.InvalidInput;
+        }
         if (inputTodo.ClearRecurrence)
         {
             await _todoRecurrenceService.ApplyConfigAsync(

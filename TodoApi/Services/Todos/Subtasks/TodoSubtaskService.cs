@@ -14,6 +14,7 @@ public sealed class TodoSubtaskService(
     TodoDb db,
     ITodoCompletionService todoCompletionService,
     IAttachmentStorage attachmentStorage,
+    TimeProvider timeProvider,
     ILogger<TodoSubtaskService> logger) : ITodoSubtaskService
 {
     private const int SubtaskTitleLimit = 150;
@@ -85,9 +86,7 @@ public sealed class TodoSubtaskService(
         ? request.IsCompleted ?? existing.IsCompleted
         : existing.IsCompleted);
 
-        if (todo.ArchivedAtUtc is not null &&
-            !todo.IsComplete &&
-            wouldCompleteParent)
+        if (IsBlockedCompletion(todo, wouldCompleteParent))
         {
             return SubtaskResult.InvalidInput;
         }
@@ -132,12 +131,11 @@ public sealed class TodoSubtaskService(
         if (subtask is null)
             return SubtaskResult.NotFound;
 
-        if (todo.ArchivedAtUtc is not null &&
-            !todo.IsComplete &&
-            todo.Subtasks.Count > 1 &&
+        var wouldCompleteParent = todo.Subtasks.Count > 1 &&
             todo.Subtasks
                 .Where(other => other.Id != subtaskId)
-                .All(other => other.IsCompleted))
+                .All(other => other.IsCompleted);
+        if (IsBlockedCompletion(todo, wouldCompleteParent))
         {
             return SubtaskResult.InvalidInput;
         }
@@ -149,6 +147,20 @@ public sealed class TodoSubtaskService(
         await db.SaveChangesAsync();
         await AttachmentFileCleanup.DeleteBestEffortAsync(attachments, attachmentStorage, logger);
         return SubtaskResult.Success;
+    }
+
+    private bool IsBlockedCompletion(Todo todo, bool wouldCompleteParent)
+    {
+        if (todo.IsComplete || !wouldCompleteParent)
+            return false;
+
+        if (todo.ArchivedAtUtc is not null)
+            return true;
+
+        var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
+        return TodoInputValidator.IsScheduledInFuture(
+            todo.RecurrenceOccurrence?.ScheduledDate ?? todo.StartDate,
+            today);
     }
 
     private Task<Todo?> GetAccessibleTodoAsync(int todoId, int userId) =>

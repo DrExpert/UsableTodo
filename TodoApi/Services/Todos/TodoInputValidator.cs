@@ -8,6 +8,9 @@ internal static class TodoInputValidator
     internal static bool IsValidDateRange(DateOnly? startDate, DateOnly? dueDate) =>
         startDate is null || dueDate is null || startDate.Value <= dueDate.Value;
 
+    internal static bool IsScheduledInFuture(DateOnly? effectiveStartDate, DateOnly today) =>
+        effectiveStartDate is DateOnly start && start > today;
+
     internal static bool TryNormalizeName(string? input, out string name)
     {
         name = input?.Trim() ?? string.Empty;
