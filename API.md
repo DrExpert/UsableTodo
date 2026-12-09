@@ -130,6 +130,7 @@ The list endpoint returns invitation metadata, never the raw token:
 | `GET` | `/todoitems/overdue` | `afterId`, `limit` | `200` · `TodoPageDTO`; overdue tasks | `400` for invalid pagination |
 | `GET` | `/todoitems/complete` | `afterId`, `limit` | `200` · `TodoPageDTO`; completed tasks | `400` for invalid pagination |
 | `GET` | `/todoitems/archived` | `afterId`, `limit` | `200` · `TodoPageDTO`; archived tasks | `400` for invalid pagination |
+| `GET` | `/todoitems/scheduled-occurrences` | — | `200` · `ScheduledOccurrencePreviewDTO[]`; upcoming dates for schedule-anchored recurring series | — |
 | `GET` | `/todoitems/{id}` | — | `200` · `TodoItemDTO` | `404` |
 | `GET` | `/todoitems/{id}/history` | — | `200` · `TaskOutcomeHistoryDTO[]` | `404` |
 | `POST` | `/todoitems` | — | `201` · `TodoItemDTO` | `400` |
@@ -158,9 +159,40 @@ All task routes require a valid session and are scoped to tasks owned by the use
   "recurrenceInterval": null,
   "recurrenceDayOfMonth": null,
   "recurrenceEndDate": null,
-  "description": "Use the dry food in the marked container."
+  "description": "Use the dry food in the marked container.",
+  "scheduledDate": "2026-12-08"
 }
 ```
+
+`scheduledDate` is the schedule date for a concrete recurring occurrence, or `null` for a non-recurring task. Clients can use it to display an occurrence whose `startDate` is unset.
+
+### `ScheduledOccurrencePreviewDTO`
+
+`GET /todoitems/scheduled-occurrences` returns a list (not a paginated task page) of read-only previews for active, non-archived recurring series whose anchor is `FromSchedule` and whose next scheduled date is in the future. A preview is omitted when a pending occurrence for that date already exists. Completion-anchored series are excluded from this endpoint; when their next occurrence has been created, it appears as a normal `TodoItemDTO` with `scheduledDate`.
+
+```json
+[
+  {
+    "recurringSeriesId": 8,
+    "name": "Water the plants",
+    "description": "",
+    "todoGroupId": null,
+    "scheduledDate": "2026-12-15",
+    "dueDate": "2026-12-15",
+    "recurrenceType": 1
+  }
+]
+```
+
+| Property | Type | Notes |
+|---|---|---|
+| `recurringSeriesId` | integer | Identifies the recurring series; the preview is not an editable task instance. |
+| `name` | string | Name copied from the series' task template. |
+| `description` | string or `null` | Template description. |
+| `todoGroupId` | integer or `null` | Group containing the task, if any. |
+| `scheduledDate` | `YYYY-MM-DD` | Next known occurrence date. |
+| `dueDate` | `YYYY-MM-DD` or `null` | Projected due date, when the template has one. |
+| `recurrenceType` | integer | See [recurrence enums](#enums). |
 
 ### `CreateTodoRequest`
 
