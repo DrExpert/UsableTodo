@@ -30,6 +30,22 @@
         <label class="field"><span data-i18n="password">Hasło</span><input id="authPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required /></label>
         <button id="authSubmit" class="button button-primary button-wide" type="submit" data-i18n="signIn">Zaloguj się</button>
         <p id="authMessage" class="form-message" role="status" aria-live="polite"></p>
+        <button id="forgotPasswordButton" class="text-button" type="button" data-i18n="forgotPassword">Nie pamiętam hasła</button>
+      </form>
+      <form id="resetRequestForm" class="form-stack" hidden>
+        <p id="resetRequestCopy" data-i18n="resetRequestCopy">Podaj adres e-mail konta, a wyślemy jednorazowy link do ustawienia nowego hasła.</p>
+        <label id="resetEmailField" class="field"><span data-i18n="email">Adres e-mail</span><input id="resetRequestEmail" name="resetEmail" type="email" autocomplete="email" maxlength="254" required /></label>
+        <button id="resetRequestSubmit" class="button button-primary button-wide" type="submit" data-i18n="sendResetLink">Wyślij link resetu</button>
+        <p id="resetRequestMessage" class="form-message" role="status" aria-live="polite"></p>
+        <button id="returnFromResetRequest" class="text-button" type="button" data-i18n="returnToLogin">Wróć do logowania</button>
+      </form>
+      <form id="resetConfirmForm" class="form-stack" hidden>
+        <p data-i18n="resetConfirmCopy">Ustaw nowe hasło dla swojego konta.</p>
+        <label class="field"><span data-i18n="newPassword">Nowe hasło</span><input id="resetNewPassword" name="resetNewPassword" type="password" autocomplete="new-password" minlength="15" maxlength="128" required /><small class="muted" data-i18n="passwordPolicy">Hasło musi mieć co najmniej 15 znaków.</small></label>
+        <label class="field"><span data-i18n="confirmPassword">Powtórz nowe hasło</span><input id="resetConfirmPassword" name="resetConfirmPassword" type="password" autocomplete="new-password" minlength="15" maxlength="128" required /></label>
+        <button id="resetConfirmSubmit" class="button button-primary button-wide" type="submit" data-i18n="setNewPassword">Zapisz nowe hasło</button>
+        <p id="resetConfirmMessage" class="form-message" role="status" aria-live="polite"></p>
+        <button id="returnFromResetConfirm" class="text-button" type="button" data-i18n="returnToLogin">Wróć do logowania</button>
       </form>
       <form id="inviteForm" class="form-stack" hidden>
         <p data-i18n="inviteInstructions">To zaproszenie pozwala utworzyć konto.</p>
@@ -61,7 +77,7 @@
         <div class="nav-caption-row"><p class="nav-caption" data-i18n="yourGroups">TWOJE GRUPY</p><button id="addGroupShortcut" class="small-icon" type="button" aria-label="Create group">+</button></div>
         <div id="sidebarGroups" class="group-nav-list"></div>
       </div>
-      <div class="sidebar-bottom"><span class="avatar" id="userAvatar">U</span><div class="user-meta"><strong id="userName">User</strong><span id="userEmail"></span></div><button id="logoutButton" class="icon-button" type="button" aria-label="Log out">↗</button></div>
+      <div class="sidebar-bottom"><span class="avatar" id="userAvatar">U</span><div class="user-meta"><strong id="userName">User</strong><span id="userEmail"></span></div><button id="openPasswordModal" class="icon-button" type="button" title="Zmień hasło" aria-label="Zmień hasło">🔑</button><button id="logoutButton" class="icon-button" type="button" title="Wyloguj" aria-label="Log out">↗</button></div>
     </aside>
 
     <main class="main-panel">
@@ -145,6 +161,18 @@
       <div class="modal-heading"><div><p class="eyebrow" data-i18n="workspace">PRZESTRZEŃ</p><h2 id="confirmDialogTitle">Potwierdź</h2></div><button type="button" class="icon-button" data-confirm-cancel aria-label="Zamknij">×</button></div>
       <p id="confirmDialogMessage" class="confirm-dialog-message"></p>
       <div class="modal-footer"><span></span><div><button type="button" class="button button-ghost" data-confirm-cancel>Anuluj</button><button type="submit" class="button button-primary" data-confirm-accept>Potwierdź</button></div></div>
+    </form>
+  </dialog>
+  <dialog id="passwordDialog" class="modal group-modal">
+    <form id="passwordForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow" data-i18n="account">KONTO</p><h2 data-i18n="changePassword">Zmień hasło</h2></div><button type="button" class="icon-button" data-close-dialog="passwordDialog" aria-label="Close">×</button></div>
+      <div class="form-stack">
+        <label class="field"><span data-i18n="currentPassword">Obecne hasło</span><input id="currentPasswordInput" type="password" autocomplete="current-password" maxlength="128" required /></label>
+        <label class="field"><span data-i18n="newPassword">Nowe hasło</span><input id="newPasswordInput" type="password" autocomplete="new-password" minlength="15" maxlength="128" required /><small class="muted" data-i18n="passwordPolicy">Hasło musi mieć co najmniej 15 znaków.</small></label>
+        <label class="field"><span data-i18n="confirmPassword">Powtórz nowe hasło</span><input id="confirmPasswordInput" type="password" autocomplete="new-password" minlength="15" maxlength="128" required /></label>
+      </div>
+      <p id="passwordMessage" class="form-message" role="status" aria-live="polite"></p>
+      <div class="modal-footer"><span></span><div><button type="button" class="button button-ghost" data-close-dialog="passwordDialog" data-i18n="cancel">Anuluj</button><button id="passwordSubmit" class="button button-primary" type="submit" data-i18n="saveChanges">Zapisz zmiany</button></div></div>
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

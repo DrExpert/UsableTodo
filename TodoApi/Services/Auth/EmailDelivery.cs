@@ -55,10 +55,18 @@ public sealed class SmtpOptions
 
 public sealed record InvitationEmail(string Email, string InvitationUrl);
 
+public sealed record PasswordResetEmail(string Email, string ResetUrl);
+
 public interface IInvitationEmailQueue
 {
     bool TryQueue(InvitationEmail email);
     IAsyncEnumerable<InvitationEmail> ReadAllAsync(CancellationToken cancellationToken);
+}
+
+public interface IPasswordResetEmailQueue
+{
+    bool TryQueue(PasswordResetEmail email);
+    IAsyncEnumerable<PasswordResetEmail> ReadAllAsync(CancellationToken cancellationToken);
 }
 
 public sealed class InvitationEmailQueue : IInvitationEmailQueue
@@ -77,10 +85,27 @@ public sealed class InvitationEmailQueue : IInvitationEmailQueue
         _channel.Reader.ReadAllAsync(cancellationToken);
 }
 
+public sealed class PasswordResetEmailQueue : IPasswordResetEmailQueue
+{
+    private readonly Channel<PasswordResetEmail> _channel = Channel.CreateBounded<PasswordResetEmail>(
+        new BoundedChannelOptions(256)
+        {
+            FullMode = BoundedChannelFullMode.Wait,
+            SingleReader = true,
+            SingleWriter = false
+        });
+
+    public bool TryQueue(PasswordResetEmail email) => _channel.Writer.TryWrite(email);
+
+    public IAsyncEnumerable<PasswordResetEmail> ReadAllAsync(CancellationToken cancellationToken) =>
+        _channel.Reader.ReadAllAsync(cancellationToken);
+}
+
 public interface IEmailSender
 {
     bool IsConfigured { get; }
     Task SendInvitationAsync(InvitationEmail email, CancellationToken cancellationToken);
+    Task SendPasswordResetAsync(PasswordResetEmail email, CancellationToken cancellationToken);
 }
 
 public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSender
@@ -89,21 +114,38 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSende
 
     public bool IsConfigured => _options.IsConfigured;
 
-    public async Task SendInvitationAsync(InvitationEmail email, CancellationToken cancellationToken)
+    public Task SendInvitationAsync(InvitationEmail email, CancellationToken cancellationToken) =>
+        SendPlainTextAsync(
+            email.Email,
+            "You are invited to TodoApi",
+            "You have been invited to create a TodoApi account.\n\n" +
+            $"Accept the invitation using this link:\n{email.InvitationUrl}\n\n" +
+            "If you were not expecting this invitation, you can ignore this message.",
+            cancellationToken);
+
+    public Task SendPasswordResetAsync(PasswordResetEmail email, CancellationToken cancellationToken) =>
+        SendPlainTextAsync(
+            email.Email,
+            "Reset your TodoApi password",
+            "A password reset was requested for your TodoApi account.\n\n" +
+            $"Set a new password using this one-time link:\n{email.ResetUrl}\n\n" +
+            "If you did not request a password reset, you can ignore this message.",
+            cancellationToken);
+
+    private async Task SendPlainTextAsync(
+        string recipientEmail,
+        string subject,
+        string body,
+        CancellationToken cancellationToken)
     {
         if (!IsConfigured)
             throw new InvalidOperationException("SMTP email delivery is not configured.");
 
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress(_options.FromName, _options.FromAddress!));
-        message.To.Add(MailboxAddress.Parse(email.Email));
-        message.Subject = "You are invited to TodoApi";
-        message.Body = new TextPart("plain")
-        {
-            Text = "You have been invited to create a TodoApi account.\n\n" +
-                   $"Accept the invitation using this link:\n{email.InvitationUrl}\n\n" +
-                   "If you were not expecting this invitation, you can ignore this message."
-        };
+        message.To.Add(MailboxAddress.Parse(recipientEmail));
+        message.Subject = subject;
+        message.Body = new TextPart("plain") { Text = body };
 
         using var client = new MailKitSmtpClient { Timeout = 10_000 };
         var security = _options.TlsMode switch
@@ -142,6 +184,31 @@ public sealed class InvitationEmailWorker(
             catch (Exception exception)
             {
                 logger.LogError(exception, "Failed to send an invitation email.");
+            }
+        }
+    }
+}
+
+public sealed class PasswordResetEmailWorker(
+    IPasswordResetEmailQueue queue,
+    IEmailSender emailSender,
+    ILogger<PasswordResetEmailWorker> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        await foreach (var email in queue.ReadAllAsync(stoppingToken))
+        {
+            try
+            {
+                await emailSender.SendPasswordResetAsync(email, stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception, "Failed to send a password reset email.");
             }
         }
     }

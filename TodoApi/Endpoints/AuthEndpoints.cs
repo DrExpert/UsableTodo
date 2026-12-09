@@ -17,6 +17,13 @@ public static class AuthEndpoints
         auth.MapPost("/login", Login);
         auth.MapPost("/logout", Logout);
         auth.MapPost("/password", ChangePassword).RequireAuthorization();
+        auth.MapPost("/password-reset/request", RequestPasswordReset);
+        auth.MapPost("/password-reset/confirm", ConfirmPasswordReset);
+
+        var adminResets = endpoints.MapGroup("/admin/password-resets")
+            .RequireAuthorization("AdminOnly");
+        adminResets.MapPost("/", CreateAdminPasswordReset);
+
         return endpoints;
     }
 
@@ -45,11 +52,14 @@ public static class AuthEndpoints
         return TypedResults.Ok(result.Response);
     }
 
-    private static IResult GetCsrfToken(HttpContext context, IAntiforgery antiforgery)
+    private static IResult GetCsrfToken(
+        HttpContext context,
+        IAntiforgery antiforgery,
+        IEmailSender emailSender)
     {
         context.Response.Headers.CacheControl = "no-store";
         var tokens = antiforgery.GetAndStoreTokens(context);
-        return TypedResults.Ok(new CsrfTokenResponse(tokens.RequestToken!));
+        return TypedResults.Ok(new CsrfTokenResponse(tokens.RequestToken!, emailSender.IsConfigured));
     }
 
     private static IResult GetSession(ClaimsPrincipal user, HttpContext context)
@@ -111,5 +121,49 @@ public static class AuthEndpoints
                 result.Error ?? "Invalid new password."),
             _ => ApiProblemResults.BadRequest("Unexpected password change result.")
         };
+    }
+
+    private static async Task<IResult> RequestPasswordReset(
+        RequestPasswordResetRequest request,
+        HttpContext context,
+        IPasswordResetService passwordResetService,
+        CancellationToken cancellationToken)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var accepted = await passwordResetService.RequestSelfServiceResetAsync(request, cancellationToken);
+        return accepted
+            ? TypedResults.NoContent()
+            : ApiProblemResults.BadRequest("Password reset by email is unavailable because SMTP is not configured.");
+    }
+
+    private static async Task<IResult> ConfirmPasswordReset(
+        ConfirmPasswordResetRequest request,
+        HttpContext context,
+        IPasswordResetService passwordResetService,
+        CancellationToken cancellationToken)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var result = await passwordResetService.ConfirmResetAsync(request, cancellationToken);
+        return result.Status == ConfirmPasswordResetStatus.Success
+            ? TypedResults.NoContent()
+            : ApiProblemResults.BadRequest(result.Error ?? "Invalid or expired password reset token.");
+    }
+
+    private static async Task<IResult> CreateAdminPasswordReset(
+        AdminCreatePasswordResetRequest request,
+        ClaimsPrincipal user,
+        HttpContext context,
+        IPasswordResetService passwordResetService,
+        CancellationToken cancellationToken)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        if (!EndpointUser.TryGetUserId(user, out var adminUserId))
+            return ApiProblemResults.Unauthorized();
+
+        var result = await passwordResetService.CreateAdminResetAsync(adminUserId, request, cancellationToken);
+        if (result.Reset is null)
+            return ApiProblemResults.BadRequest(result.Error ?? "Could not create password reset link.");
+
+        return TypedResults.Created($"/admin/password-resets/{result.Reset.Id}", result.Reset);
     }
 }

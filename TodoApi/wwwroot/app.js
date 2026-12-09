@@ -4,10 +4,10 @@ let csrfToken = null;
 
 const translations = {
   pl: {
-    authEyebrow: 'Mniej chaosu, więcej zrobione', authTitle: 'Twoje zadania w jednym miejscu.', authCopy: 'Zaloguj się, aby wrócić do swoich planów i zespołów.', login: 'Logowanie', register: 'Rejestracja', username: 'Nazwa użytkownika', email: 'Adres e-mail', password: 'Hasło', rememberMe: 'Pozostań zalogowany', signIn: 'Zaloguj się', signUp: 'Utwórz konto', authFooter: 'Prosty plan na spokojniejszy dzień.', workspace: 'PRZESTRZEŃ', dashboard: 'Przegląd', activeTasks: 'Aktywne zadania', upcoming: 'Nadchodzące', overdue: 'Zaległe', completed: 'Ukończone', archive: 'Archiwum', yourGroups: 'TWOJE GRUPY', goodDay: 'Miłego dnia', newTask: 'Nowe zadanie', today: 'Dzisiaj', active: 'Aktywne', tasks: 'zadań', groups: 'grup', taskDetails: 'SZCZEGÓŁY ZADANIA', taskName: 'Nazwa zadania', description: 'Opis', group: 'Grupa', privateTask: 'Prywatne', startDate: 'Data rozpoczęcia', dueDate: 'Termin', repeatOptions: 'Powtarzanie (opcjonalnie)', repeat: 'Powtarzaj', never: 'Nigdy', daily: 'Codziennie', weekly: 'Co tydzień', monthly: 'Co miesiąc', everyNDays: 'Co N dni', dayOfMonth: 'Dzień miesiąca', interval: 'Odstęp w dniach', dayNumber: 'Dzień miesiąca (1–31)', countFrom: 'Liczenie od', scheduledDate: 'Daty z harmonogramu', completionDate: 'Ukończenia zadania', missedCycle: 'Zaległy cykl', leaveOverdue: 'Pozostaw zaległe', spawnNext: 'Utwórz kolejne przy odświeżeniu', repeatEnd: 'Koniec cyklu', checklist: 'CHECKLISTA', subtasks: 'Podzadania', add: 'Dodaj', files: 'PLIKI', attachments: 'Załączniki', imagesOnly: 'PNG, JPG lub WebP · do 10 MB', addImage: 'Dodaj zdjęcie', cancel: 'Anuluj', saveTask: 'Zapisz zadanie', teamSpace: 'PRZESTRZEŃ ZESPOŁU', createGroup: 'Utwórz grupę', groupName: 'Nazwa grupy', create: 'Utwórz', dueToday: 'Na dziś i aktywne', dueTodayCopy: 'Zadania, którymi możesz zająć się teraz.', upcomingShort: 'Wkrótce', upcomingCopy: 'Zadania zaplanowane na później.', seeAll: 'Zobacz wszystkie', overdueTitle: 'Masz zaległe zadania', overdueCopy: 'Sprawdź je i zdecyduj, co dalej.', openOverdue: 'Zobacz zaległe', activeCount: 'Aktywne zadania', overdueCount: 'Zaległe zadania', groupCount: 'Twoje grupy', dashboardSubtitle: 'Zobacz, co jest ważne dzisiaj i co czeka później.', activeSubtitle: 'Zadania, które są już gotowe do realizacji.', upcomingSubtitle: 'Zadania z przyszłą datą rozpoczęcia.', overdueSubtitle: 'Zadania po terminie. Możesz je ukończyć, edytować lub ręcznie zarchiwizować.', completedSubtitle: 'Twoje ukończone zadania.', archivedSubtitle: 'Zadania ręcznie przeniesione do archiwum.', groupSubtitle: 'Zadania i członkowie tej grupy.', noActive: 'Brak aktywnych zadań', noActiveCopy: 'Dodaj zadanie, aby zaplanować kolejny krok.', noUpcoming: 'Brak nadchodzących zadań', noUpcomingCopy: 'Zaplanowane zadania pojawią się tutaj.', noOverdue: 'Nie masz zaległych zadań', noOverdueCopy: 'Świetnie — wszystko jest pod kontrolą.', noCompleted: 'Nie ma jeszcze ukończonych zadań', noCompletedCopy: 'Ukończone zadania pojawią się tutaj.', noArchived: 'Archiwum jest puste', noArchivedCopy: 'Zarchiwizowane zadania znajdziesz właśnie tutaj.', noGroups: 'Nie ma jeszcze grup', noGroupsCopy: 'Utwórz grupę i zaproś do niej innych.', noGroupTasks: 'Brak zadań w tej grupie', noGroupTasksCopy: 'Dodaj pierwsze zadanie dla grupy.', createFirstTask: 'Dodaj pierwsze zadanie', createFirstGroup: 'Utwórz grupę', newTaskHint: 'Krótkie, konkretne zadanie ułatwia dobry start.', editTask: 'Edytuj zadanie', addTask: 'Dodaj zadanie', saveChanges: 'Zapisz zmiany', taskCreated: 'Zadanie zostało dodane.', taskSaved: 'Zmiany zapisane.', taskCompleted: 'Zadanie ukończone.', taskReopened: 'Zadanie ponownie aktywne.', taskArchived: 'Zadanie przeniesione do archiwum.', taskRestored: 'Zadanie przywrócone.', groupCreated: 'Grupa została utworzona.', memberAdded: 'Dodano członka do grupy.', groupAlreadyMember: 'Ta osoba już należy do grupy.', userNotFound: 'Nie znaleziono użytkownika z tym adresem e-mail.', ownerOnly: 'Tylko właściciel grupy może dodawać członków.', groupMembers: 'Członkowie', addMember: 'Dodaj osobę po e-mailu', roleOwner: 'Właściciel', roleMember: 'Członek', people: 'osób', archiveTask: 'Archiwizuj', restore: 'Przywróć', completeTask: 'Oznacz jako ukończone', reopenTask: 'Otwórz ponownie', edit: 'Edytuj', delete: 'Usuń', deleteAttachment: 'Usuń załącznik', noAttachments: 'Brak załączników.', noSubtasks: 'Dodaj małe kroki, aby rozbić zadanie.', taskGroup: 'Zadania grupy', todayLabel: 'Dzisiaj', tomorrow: 'Jutro', due: 'Termin', starts: 'Start', noDate: 'Bez terminu', subtaskProgress: 'ukończone', invalidImage: 'Wybierz plik PNG, JPG lub WebP o rozmiarze do 10 MB.', imageUploaded: 'Zdjęcie dodane.', signedOut: 'Wylogowano.', loginFailed: 'Nie udało się zalogować. Sprawdź dane i spróbuj ponownie.', requestFailed: 'Wystąpił błąd. Spróbuj ponownie.', requiredName: 'Wpisz nazwę zadania.', errorPassword: 'Hasło musi mieć co najmniej 15 znaków.', passwordPolicy: 'Hasło musi mieć co najmniej 15 znaków.', registrationAccepted: 'Jeśli możnemy utworzyć konto dla tego adresu, wyślemy link weryfikacyjny. Jeśli masz już konto, zaloguj się. Jeśli wiadomość nie dotrze, ponów rejestrację, aby poprosić o nowy link.', emailVerified: 'Adres e-mail został potwierdzony. Możesz się zalogować.', emailVerificationFailed: 'Link weryfikacyjny jest nieprawidłowy lub wygasł.', inviteInstructions: 'To zaproszenie pozwala utworzyć konto.', acceptInvite: 'Utwórz konto', returnToLogin: 'Wróć do logowania', manageInvitations: 'Zaproszenia', invitationsSubtitle: 'Twórz jednorazowe linki do rejestracji.', inviteEmailOptional: 'E-mail odbiorcy (opcjonalnie)', expiry: 'Ważność zaproszenia', createInvitation: 'Utwórz zaproszenie', invitationLink: 'Link do zaproszenia', copy: 'Kopiuj', copied: 'Skopiowano link.', inviteCreated: 'Zaproszenie gotowe. Skopiuj link i przekaż go odbiorcy. E-mail jest wysyłany tylko po skonfigurowaniu SMTP.', noInvitations: 'Brak zaproszeń.', invitationStatus: 'Stan', invitationExpires: 'Wygasa', invitationUsed: 'Wykorzystane', invitationRevoked: 'Unieważnione', invitationExpired: 'Wygasłe', invitationActive: 'Aktywne', revokeInvitation: 'Unieważnij', inviteAccepted: 'Konto utworzone. Możesz się zalogować.', invitationFailed: 'Zaproszenie jest nieprawidłowe, wygasłe lub zostało już użyte.', close: 'Zamknij', loading: 'Ładowanie…', emptySearch: 'Brak zadań do pokazania.', deleteConfirm: 'Usunąć to podzadanie?', archiveConfirm: 'Przenieść zadanie do archiwum?', restoreConfirm: 'Przywrócić zadanie z archiwum?', private: 'Prywatne', membersCount: 'członków', registerSuccess: 'Konto utworzone. Witaj!', loginSuccess: 'Witaj ponownie!', task: 'zadanie', viewGroup: 'Zobacz grupę', deleteImageConfirm: 'Usunąć ten załącznik?'
+    authEyebrow: 'Mniej chaosu, więcej zrobione', authTitle: 'Twoje zadania w jednym miejscu.', authCopy: 'Zaloguj się, aby wrócić do swoich planów i zespołów.', login: 'Logowanie', register: 'Rejestracja', username: 'Nazwa użytkownika', email: 'Adres e-mail', password: 'Hasło', rememberMe: 'Pozostań zalogowany', signIn: 'Zaloguj się', signUp: 'Utwórz konto', authFooter: 'Prosty plan na spokojniejszy dzień.', workspace: 'PRZESTRZEŃ', dashboard: 'Przegląd', activeTasks: 'Aktywne zadania', upcoming: 'Nadchodzące', overdue: 'Zaległe', completed: 'Ukończone', archive: 'Archiwum', yourGroups: 'TWOJE GRUPY', goodDay: 'Miłego dnia', newTask: 'Nowe zadanie', today: 'Dzisiaj', active: 'Aktywne', tasks: 'zadań', groups: 'grup', taskDetails: 'SZCZEGÓŁY ZADANIA', taskName: 'Nazwa zadania', description: 'Opis', group: 'Grupa', privateTask: 'Prywatne', startDate: 'Data rozpoczęcia', dueDate: 'Termin', repeatOptions: 'Powtarzanie (opcjonalnie)', repeat: 'Powtarzaj', never: 'Nigdy', daily: 'Codziennie', weekly: 'Co tydzień', monthly: 'Co miesiąc', everyNDays: 'Co N dni', dayOfMonth: 'Dzień miesiąca', interval: 'Odstęp w dniach', dayNumber: 'Dzień miesiąca (1–31)', countFrom: 'Liczenie od', scheduledDate: 'Daty z harmonogramu', completionDate: 'Ukończenia zadania', missedCycle: 'Zaległy cykl', leaveOverdue: 'Pozostaw zaległe', spawnNext: 'Utwórz kolejne przy odświeżeniu', repeatEnd: 'Koniec cyklu', checklist: 'CHECKLISTA', subtasks: 'Podzadania', add: 'Dodaj', files: 'PLIKI', attachments: 'Załączniki', imagesOnly: 'PNG, JPG lub WebP · do 10 MB', addImage: 'Dodaj zdjęcie', cancel: 'Anuluj', saveTask: 'Zapisz zadanie', teamSpace: 'PRZESTRZEŃ ZESPOŁU', createGroup: 'Utwórz grupę', groupName: 'Nazwa grupy', create: 'Utwórz', dueToday: 'Na dziś i aktywne', dueTodayCopy: 'Zadania, którymi możesz zająć się teraz.', upcomingShort: 'Wkrótce', upcomingCopy: 'Zadania zaplanowane na później.', seeAll: 'Zobacz wszystkie', overdueTitle: 'Masz zaległe zadania', overdueCopy: 'Sprawdź je i zdecyduj, co dalej.', openOverdue: 'Zobacz zaległe', activeCount: 'Aktywne zadania', overdueCount: 'Zaległe zadania', groupCount: 'Twoje grupy', dashboardSubtitle: 'Zobacz, co jest ważne dzisiaj i co czeka później.', activeSubtitle: 'Zadania, które są już gotowe do realizacji.', upcomingSubtitle: 'Zadania z przyszłą datą rozpoczęcia.', overdueSubtitle: 'Zadania po terminie. Możesz je ukończyć, edytować lub ręcznie zarchiwizować.', completedSubtitle: 'Twoje ukończone zadania.', archivedSubtitle: 'Zadania ręcznie przeniesione do archiwum.', groupSubtitle: 'Zadania i członkowie tej grupy.', noActive: 'Brak aktywnych zadań', noActiveCopy: 'Dodaj zadanie, aby zaplanować kolejny krok.', noUpcoming: 'Brak nadchodzących zadań', noUpcomingCopy: 'Zaplanowane zadania pojawią się tutaj.', noOverdue: 'Nie masz zaległych zadań', noOverdueCopy: 'Świetnie — wszystko jest pod kontrolą.', noCompleted: 'Nie ma jeszcze ukończonych zadań', noCompletedCopy: 'Ukończone zadania pojawią się tutaj.', noArchived: 'Archiwum jest puste', noArchivedCopy: 'Zarchiwizowane zadania znajdziesz właśnie tutaj.', noGroups: 'Nie ma jeszcze grup', noGroupsCopy: 'Utwórz grupę i zaproś do niej innych.', noGroupTasks: 'Brak zadań w tej grupie', noGroupTasksCopy: 'Dodaj pierwsze zadanie dla grupy.', createFirstTask: 'Dodaj pierwsze zadanie', createFirstGroup: 'Utwórz grupę', newTaskHint: 'Krótkie, konkretne zadanie ułatwia dobry start.', editTask: 'Edytuj zadanie', addTask: 'Dodaj zadanie', saveChanges: 'Zapisz zmiany', taskCreated: 'Zadanie zostało dodane.', taskSaved: 'Zmiany zapisane.', taskCompleted: 'Zadanie ukończone.', taskReopened: 'Zadanie ponownie aktywne.', taskArchived: 'Zadanie przeniesione do archiwum.', taskRestored: 'Zadanie przywrócone.', groupCreated: 'Grupa została utworzona.', memberAdded: 'Dodano członka do grupy.', groupAlreadyMember: 'Ta osoba już należy do grupy.', userNotFound: 'Nie znaleziono użytkownika z tym adresem e-mail.', ownerOnly: 'Tylko właściciel grupy może dodawać członków.', groupMembers: 'Członkowie', addMember: 'Dodaj osobę po e-mailu', roleOwner: 'Właściciel', roleMember: 'Członek', people: 'osób', archiveTask: 'Archiwizuj', restore: 'Przywróć', completeTask: 'Oznacz jako ukończone', reopenTask: 'Otwórz ponownie', edit: 'Edytuj', delete: 'Usuń', deleteAttachment: 'Usuń załącznik', noAttachments: 'Brak załączników.', noSubtasks: 'Dodaj małe kroki, aby rozbić zadanie.', taskGroup: 'Zadania grupy', todayLabel: 'Dzisiaj', tomorrow: 'Jutro', due: 'Termin', starts: 'Start', noDate: 'Bez terminu', subtaskProgress: 'ukończone', invalidImage: 'Wybierz plik PNG, JPG lub WebP o rozmiarze do 10 MB.', imageUploaded: 'Zdjęcie dodane.', signedOut: 'Wylogowano.', loginFailed: 'Nie udało się zalogować. Sprawdź dane i spróbuj ponownie.', requestFailed: 'Wystąpił błąd. Spróbuj ponownie.', requiredName: 'Wpisz nazwę zadania.', errorPassword: 'Hasło musi mieć co najmniej 15 znaków.', passwordPolicy: 'Hasło musi mieć co najmniej 15 znaków.', registrationAccepted: 'Jeśli możnemy utworzyć konto dla tego adresu, wyślemy link weryfikacyjny. Jeśli masz już konto, zaloguj się. Jeśli wiadomość nie dotrze, ponów rejestrację, aby poprosić o nowy link.', emailVerified: 'Adres e-mail został potwierdzony. Możesz się zalogować.', emailVerificationFailed: 'Link weryfikacyjny jest nieprawidłowy lub wygasł.', inviteInstructions: 'To zaproszenie pozwala utworzyć konto.', acceptInvite: 'Utwórz konto', returnToLogin: 'Wróć do logowania', manageInvitations: 'Zaproszenia', invitationsSubtitle: 'Twórz jednorazowe linki do rejestracji.', inviteEmailOptional: 'E-mail odbiorcy (opcjonalnie)', expiry: 'Ważność zaproszenia', createInvitation: 'Utwórz zaproszenie', invitationLink: 'Link do zaproszenia', copy: 'Kopiuj', copied: 'Skopiowano link.', inviteCreated: 'Zaproszenie gotowe. Skopiuj link i przekaż go odbiorcy. E-mail jest wysyłany tylko po skonfigurowaniu SMTP.', noInvitations: 'Brak zaproszeń.', invitationStatus: 'Stan', invitationExpires: 'Wygasa', invitationUsed: 'Wykorzystane', invitationRevoked: 'Unieważnione', invitationExpired: 'Wygasłe', invitationActive: 'Aktywne', revokeInvitation: 'Unieważnij', inviteAccepted: 'Konto utworzone. Możesz się zalogować.', invitationFailed: 'Zaproszenie jest nieprawidłowe, wygasłe lub zostało już użyte.', close: 'Zamknij', loading: 'Ładowanie…', emptySearch: 'Brak zadań do pokazania.', deleteConfirm: 'Usunąć to podzadanie?', archiveConfirm: 'Przenieść zadanie do archiwum?', restoreConfirm: 'Przywrócić zadanie z archiwum?', private: 'Prywatne', membersCount: 'członków', registerSuccess: 'Konto utworzone. Witaj!', loginSuccess: 'Witaj ponownie!', task: 'zadanie', viewGroup: 'Zobacz grupę', deleteImageConfirm: 'Usunąć ten załącznik?', forgotPassword: 'Nie pamiętam hasła', resetRequestCopy: 'Podaj adres e-mail konta, a wyślemy jednorazowy link do ustawienia nowego hasła.', resetRequestNoSmtp: 'Samodzielny reset hasła przez e-mail jest wyłączony (brak konfiguracji SMTP). Skontaktuj się z administratorem, aby wygenerował dla Ciebie jednorazowy link resetu.', sendResetLink: 'Wyślij link resetu', resetRequestAccepted: 'Jeśli konto istnieje i ma potwierdzony adres e-mail, wysłaliśmy link do zresetowania hasła.', resetConfirmCopy: 'Ustaw nowe hasło dla swojego konta.', newPassword: 'Nowe hasło', confirmPassword: 'Powtórz nowe hasło', setNewPassword: 'Zapisz nowe hasło', passwordMismatch: 'Hasła muszą być identyczne.', passwordResetSuccess: 'Hasło zostało zmienione. Możesz się zalogować.', passwordResetFailed: 'Link resetu jest nieprawidłowy lub wygasł.', account: 'KONTO', changePassword: 'Zmień hasło', currentPassword: 'Obecne hasło', passwordChanged: 'Hasło zostało zmienione. Zaloguj się ponownie.', adminPasswordResetTitle: 'Reset hasła użytkownika', adminPasswordResetSubtitle: 'Wygeneruj jednorazowy link do zmiany hasła dla istniejącego konta.', userEmail: 'E-mail użytkownika', resetExpiry: 'Ważność linku', createResetLink: 'Wygeneruj link resetu', resetLinkReady: 'Link resetu hasła', resetLinkCreatedCopy: 'Przekaż ten jednorazowy link użytkownikowi. Po użyciu stare sesje zostaną wylogowane.'
   },
   en: {
-    authEyebrow: 'Less chaos, more done', authTitle: 'Your tasks, all in one place.', authCopy: 'Sign in to pick up your plans and teams.', login: 'Sign in', register: 'Create account', username: 'Username', email: 'Email address', password: 'Password', rememberMe: 'Keep me signed in', signIn: 'Sign in', signUp: 'Create account', authFooter: 'A simpler plan for a calmer day.', workspace: 'WORKSPACE', dashboard: 'Overview', activeTasks: 'Active tasks', upcoming: 'Upcoming', overdue: 'Overdue', completed: 'Completed', archive: 'Archive', yourGroups: 'YOUR GROUPS', goodDay: 'Have a good day', newTask: 'New task', today: 'Today', active: 'Active', tasks: 'tasks', groups: 'groups', taskDetails: 'TASK DETAILS', taskName: 'Task name', description: 'Description', group: 'Group', privateTask: 'Private', startDate: 'Start date', dueDate: 'Due date', repeatOptions: 'Repeat (optional)', repeat: 'Repeat', never: 'Never', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', everyNDays: 'Every N days', dayOfMonth: 'Day of month', interval: 'Interval in days', dayNumber: 'Day of month (1–31)', countFrom: 'Count from', scheduledDate: 'Scheduled date', completionDate: 'Task completion', missedCycle: 'Missed occurrence', leaveOverdue: 'Leave overdue', spawnNext: 'Create next on refresh', repeatEnd: 'End date', checklist: 'CHECKLIST', subtasks: 'Subtasks', add: 'Add', files: 'FILES', attachments: 'Attachments', imagesOnly: 'PNG, JPG or WebP · up to 10 MB', addImage: 'Add image', cancel: 'Cancel', saveTask: 'Save task', teamSpace: 'TEAM SPACE', createGroup: 'Create group', groupName: 'Group name', create: 'Create', dueToday: 'For today and active', dueTodayCopy: 'Tasks you can work on now.', upcomingShort: 'Coming up', upcomingCopy: 'Tasks planned for later.', seeAll: 'See all', overdueTitle: 'You have overdue tasks', overdueCopy: 'Review them and decide what to do next.', openOverdue: 'View overdue', activeCount: 'Active tasks', overdueCount: 'Overdue tasks', groupCount: 'Your groups', dashboardSubtitle: 'See what matters today and what is coming up.', activeSubtitle: 'Tasks that are ready to work on.', upcomingSubtitle: 'Tasks with a future start date.', overdueSubtitle: 'Tasks past their due date. Complete, edit or archive them manually.', completedSubtitle: 'Your completed tasks.', archivedSubtitle: 'Tasks you moved to the archive.', groupSubtitle: 'Tasks and members in this group.', noActive: 'No active tasks', noActiveCopy: 'Add a task to plan your next step.', noUpcoming: 'Nothing coming up', noUpcomingCopy: 'Scheduled tasks will appear here.', noOverdue: 'You have no overdue tasks', noOverdueCopy: 'Great — everything is under control.', noCompleted: 'No completed tasks yet', noCompletedCopy: 'Completed tasks will appear here.', noArchived: 'Your archive is empty', noArchivedCopy: 'Archived tasks will appear here.', noGroups: 'No groups yet', noGroupsCopy: 'Create a group and invite others.', noGroupTasks: 'No tasks in this group', noGroupTasksCopy: 'Add the first task for this group.', createFirstTask: 'Add your first task', createFirstGroup: 'Create a group', newTaskHint: 'A short, clear task is a good place to start.', editTask: 'Edit task', addTask: 'Add task', saveChanges: 'Save changes', taskCreated: 'Task added.', taskSaved: 'Changes saved.', taskCompleted: 'Task completed.', taskReopened: 'Task reopened.', taskArchived: 'Task moved to the archive.', taskRestored: 'Task restored.', groupCreated: 'Group created.', memberAdded: 'Member added to the group.', groupAlreadyMember: 'This person is already in the group.', userNotFound: 'No user found with that email address.', ownerOnly: 'Only the group owner can add members.', groupMembers: 'Members', addMember: 'Add person by email', roleOwner: 'Owner', roleMember: 'Member', people: 'people', archiveTask: 'Archive', restore: 'Restore', completeTask: 'Mark complete', reopenTask: 'Reopen', edit: 'Edit', delete: 'Delete', deleteAttachment: 'Remove attachment', noAttachments: 'No attachments.', noSubtasks: 'Add small steps to break down this task.', taskGroup: 'Group tasks', todayLabel: 'Today', tomorrow: 'Tomorrow', due: 'Due', starts: 'Starts', noDate: 'No due date', subtaskProgress: 'completed', invalidImage: 'Choose a PNG, JPG or WebP image up to 10 MB.', imageUploaded: 'Image added.', signedOut: 'Signed out.', loginFailed: 'Could not sign in. Check your details and try again.', requestFailed: 'Something went wrong. Please try again.', requiredName: 'Enter a task name.', errorPassword: 'Password must be at least 15 characters.', passwordPolicy: 'At least 15 characters.', registrationAccepted: 'If an account can be created for this address, we will send a verification link. If you already have an account, sign in. If the email does not arrive, submit registration again to request a new link.', emailVerified: 'Email address verified. You can sign in.', emailVerificationFailed: 'This verification link is invalid or has expired.', inviteInstructions: 'This invitation lets you create an account.', acceptInvite: 'Create account', returnToLogin: 'Back to sign in', manageInvitations: 'Invitations', invitationsSubtitle: 'Create one-time account invitation links.', inviteEmailOptional: 'Recipient email (optional)', expiry: 'Invitation lifetime', createInvitation: 'Create invitation', invitationLink: 'Invitation link', copy: 'Copy', copied: 'Link copied.', inviteCreated: 'Invitation is ready. Copy and share the link. Email is sent only when SMTP is configured.', noInvitations: 'No invitations yet.', invitationStatus: 'Status', invitationExpires: 'Expires', invitationUsed: 'Used', invitationRevoked: 'Revoked', invitationExpired: 'Expired', invitationActive: 'Active', revokeInvitation: 'Revoke', inviteAccepted: 'Account created. You can sign in.', invitationFailed: 'This invitation is invalid, expired or already used.', close: 'Close', loading: 'Loading…', emptySearch: 'No tasks to show.', deleteConfirm: 'Delete this subtask?', archiveConfirm: 'Move this task to the archive?', restoreConfirm: 'Restore this task from the archive?', private: 'Private', membersCount: 'members', registerSuccess: 'Account created. Welcome!', loginSuccess: 'Welcome back!', task: 'task', viewGroup: 'View group', deleteImageConfirm: 'Remove this attachment?'
+    authEyebrow: 'Less chaos, more done', authTitle: 'Your tasks, all in one place.', authCopy: 'Sign in to pick up your plans and teams.', login: 'Sign in', register: 'Create account', username: 'Username', email: 'Email address', password: 'Password', rememberMe: 'Keep me signed in', signIn: 'Sign in', signUp: 'Create account', authFooter: 'A simpler plan for a calmer day.', workspace: 'WORKSPACE', dashboard: 'Overview', activeTasks: 'Active tasks', upcoming: 'Upcoming', overdue: 'Overdue', completed: 'Completed', archive: 'Archive', yourGroups: 'YOUR GROUPS', goodDay: 'Have a good day', newTask: 'New task', today: 'Today', active: 'Active', tasks: 'tasks', groups: 'groups', taskDetails: 'TASK DETAILS', taskName: 'Task name', description: 'Description', group: 'Group', privateTask: 'Private', startDate: 'Start date', dueDate: 'Due date', repeatOptions: 'Repeat (optional)', repeat: 'Repeat', never: 'Never', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', everyNDays: 'Every N days', dayOfMonth: 'Day of month', interval: 'Interval in days', dayNumber: 'Day of month (1–31)', countFrom: 'Count from', scheduledDate: 'Scheduled date', completionDate: 'Task completion', missedCycle: 'Missed occurrence', leaveOverdue: 'Leave overdue', spawnNext: 'Create next on refresh', repeatEnd: 'End date', checklist: 'CHECKLIST', subtasks: 'Subtasks', add: 'Add', files: 'FILES', attachments: 'Attachments', imagesOnly: 'PNG, JPG or WebP · up to 10 MB', addImage: 'Add image', cancel: 'Cancel', saveTask: 'Save task', teamSpace: 'TEAM SPACE', createGroup: 'Create group', groupName: 'Group name', create: 'Create', dueToday: 'For today and active', dueTodayCopy: 'Tasks you can work on now.', upcomingShort: 'Coming up', upcomingCopy: 'Tasks planned for later.', seeAll: 'See all', overdueTitle: 'You have overdue tasks', overdueCopy: 'Review them and decide what to do next.', openOverdue: 'View overdue', activeCount: 'Active tasks', overdueCount: 'Overdue tasks', groupCount: 'Your groups', dashboardSubtitle: 'See what matters today and what is coming up.', activeSubtitle: 'Tasks that are ready to work on.', upcomingSubtitle: 'Tasks with a future start date.', overdueSubtitle: 'Tasks past their due date. Complete, edit or archive them manually.', completedSubtitle: 'Your completed tasks.', archivedSubtitle: 'Tasks you moved to the archive.', groupSubtitle: 'Tasks and members in this group.', noActive: 'No active tasks', noActiveCopy: 'Add a task to plan your next step.', noUpcoming: 'Nothing coming up', noUpcomingCopy: 'Scheduled tasks will appear here.', noOverdue: 'You have no overdue tasks', noOverdueCopy: 'Great — everything is under control.', noCompleted: 'No completed tasks yet', noCompletedCopy: 'Completed tasks will appear here.', noArchived: 'Your archive is empty', noArchivedCopy: 'Archived tasks will appear here.', noGroups: 'No groups yet', noGroupsCopy: 'Create a group and invite others.', noGroupTasks: 'No tasks in this group', noGroupTasksCopy: 'Add the first task for this group.', createFirstTask: 'Add your first task', createFirstGroup: 'Create a group', newTaskHint: 'A short, clear task is a good place to start.', editTask: 'Edit task', addTask: 'Add task', saveChanges: 'Save changes', taskCreated: 'Task added.', taskSaved: 'Changes saved.', taskCompleted: 'Task completed.', taskReopened: 'Task reopened.', taskArchived: 'Task moved to the archive.', taskRestored: 'Task restored.', groupCreated: 'Group created.', memberAdded: 'Member added to the group.', groupAlreadyMember: 'This person is already in the group.', userNotFound: 'No user found with that email address.', ownerOnly: 'Only the group owner can add members.', groupMembers: 'Members', addMember: 'Add person by email', roleOwner: 'Owner', roleMember: 'Member', people: 'people', archiveTask: 'Archive', restore: 'Restore', completeTask: 'Mark complete', reopenTask: 'Reopen', edit: 'Edit', delete: 'Delete', deleteAttachment: 'Remove attachment', noAttachments: 'No attachments.', noSubtasks: 'Add small steps to break down this task.', taskGroup: 'Group tasks', todayLabel: 'Today', tomorrow: 'Tomorrow', due: 'Due', starts: 'Starts', noDate: 'No due date', subtaskProgress: 'completed', invalidImage: 'Choose a PNG, JPG or WebP image up to 10 MB.', imageUploaded: 'Image added.', signedOut: 'Signed out.', loginFailed: 'Could not sign in. Check your details and try again.', requestFailed: 'Something went wrong. Please try again.', requiredName: 'Enter a task name.', errorPassword: 'Password must be at least 15 characters.', passwordPolicy: 'At least 15 characters.', registrationAccepted: 'If an account can be created for this address, we will send a verification link. If you already have an account, sign in. If the email does not arrive, submit registration again to request a new link.', emailVerified: 'Email address verified. You can sign in.', emailVerificationFailed: 'This verification link is invalid or has expired.', inviteInstructions: 'This invitation lets you create an account.', acceptInvite: 'Create account', returnToLogin: 'Back to sign in', manageInvitations: 'Invitations', invitationsSubtitle: 'Create one-time account invitation links.', inviteEmailOptional: 'Recipient email (optional)', expiry: 'Invitation lifetime', createInvitation: 'Create invitation', invitationLink: 'Invitation link', copy: 'Copy', copied: 'Link copied.', inviteCreated: 'Invitation is ready. Copy and share the link. Email is sent only when SMTP is configured.', noInvitations: 'No invitations yet.', invitationStatus: 'Status', invitationExpires: 'Expires', invitationUsed: 'Used', invitationRevoked: 'Revoked', invitationExpired: 'Expired', invitationActive: 'Active', revokeInvitation: 'Revoke', inviteAccepted: 'Account created. You can sign in.', invitationFailed: 'This invitation is invalid, expired or already used.', close: 'Close', loading: 'Loading…', emptySearch: 'No tasks to show.', deleteConfirm: 'Delete this subtask?', archiveConfirm: 'Move this task to the archive?', restoreConfirm: 'Restore this task from the archive?', private: 'Private', membersCount: 'members', registerSuccess: 'Account created. Welcome!', loginSuccess: 'Welcome back!', task: 'task', viewGroup: 'View group', deleteImageConfirm: 'Remove this attachment?', forgotPassword: 'Forgot password', resetRequestCopy: 'Enter your account email address and we will send a one-time password reset link.', resetRequestNoSmtp: 'Self-service password reset by email is unavailable because SMTP is not configured. Ask an administrator to generate a one-time reset link for you.', sendResetLink: 'Send reset link', resetRequestAccepted: 'If an account with this verified email exists, we have sent a password reset link.', resetConfirmCopy: 'Set a new password for your account.', newPassword: 'New password', confirmPassword: 'Confirm new password', setNewPassword: 'Save new password', passwordMismatch: 'Passwords do not match.', passwordResetSuccess: 'Password updated. You can sign in.', passwordResetFailed: 'This password reset link is invalid or has expired.', account: 'ACCOUNT', changePassword: 'Change password', currentPassword: 'Current password', passwordChanged: 'Password changed. Please sign in again.', adminPasswordResetTitle: 'User password reset', adminPasswordResetSubtitle: 'Generate a one-time password reset link for an existing account.', userEmail: 'User email', resetExpiry: 'Link lifetime', createResetLink: 'Generate reset link', resetLinkReady: 'Password reset link', resetLinkCreatedCopy: 'Share this one-time link with the user. Existing sessions are revoked once used.'
   }
 };
 
@@ -16,6 +16,9 @@ const state = {
   locale: localStorage.getItem('todoapi_locale') || 'en',
   theme: localStorage.getItem('todoapi_theme') || 'light',
   invitationToken: null,
+  resetToken: null,
+  passwordResetEmailEnabled: false,
+  adminResetLink: null,
   invitationLink: null,
   invitationLinkId: null,
   invitationLinks: {},
@@ -83,7 +86,9 @@ function clearSession() {
 async function refreshCsrfToken() {
   const response = await fetch('/auth/csrf', { credentials: 'same-origin', cache: 'no-store' });
   if (!response.ok) throw new Error(t('requestFailed'));
-  csrfToken = (await response.json()).requestToken;
+  const data = await response.json();
+  csrfToken = data.requestToken;
+  state.passwordResetEmailEnabled = Boolean(data.passwordResetEmailEnabled);
 }
 
 async function api(path, options = {}) {
@@ -135,8 +140,125 @@ function showAuth(message = '') {
   $('#appView').hidden = true;
   $('#authForm').hidden = false;
   $('#inviteForm').hidden = true;
+  $('#resetRequestForm').hidden = true;
+  $('#resetConfirmForm').hidden = true;
   state.invitationToken = null;
+  state.resetToken = null;
   $('#authMessage').textContent = message;
+}
+
+function showResetRequestForm() {
+  $('#authView').hidden = false;
+  $('#appView').hidden = true;
+  $('#authForm').hidden = true;
+  $('#inviteForm').hidden = true;
+  $('#resetConfirmForm').hidden = true;
+  $('#resetRequestForm').hidden = false;
+  $('#resetRequestMessage').textContent = '';
+  const enabled = state.passwordResetEmailEnabled;
+  $('#resetEmailField').hidden = !enabled;
+  $('#resetRequestEmail').required = enabled;
+  $('#resetRequestSubmit').hidden = !enabled;
+  $('#resetRequestCopy').textContent = enabled ? t('resetRequestCopy') : t('resetRequestNoSmtp');
+}
+
+function showResetConfirmForm(token) {
+  state.resetToken = token;
+  $('#authView').hidden = false;
+  $('#appView').hidden = true;
+  $('#authForm').hidden = true;
+  $('#inviteForm').hidden = true;
+  $('#resetRequestForm').hidden = true;
+  $('#resetConfirmForm').hidden = false;
+  $('#resetConfirmMessage').textContent = '';
+}
+
+async function handleResetRequestSubmit(event) {
+  event.preventDefault();
+  const message = $('#resetRequestMessage');
+  message.textContent = '';
+  const submit = $('#resetRequestSubmit');
+  submit.disabled = true;
+  try {
+    await api('/auth/password-reset/request', {
+      method: 'POST',
+      body: JSON.stringify({ Email: $('#resetRequestEmail').value.trim() })
+    });
+    $('#resetRequestForm').reset();
+    message.textContent = t('resetRequestAccepted');
+  } catch (error) {
+    message.textContent = error.message || t('requestFailed');
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+async function handleResetConfirmSubmit(event) {
+  event.preventDefault();
+  const message = $('#resetConfirmMessage');
+  message.textContent = '';
+  const newPassword = $('#resetNewPassword').value;
+  const confirmPassword = $('#resetConfirmPassword').value;
+  if (newPassword.length < 15 || newPassword.length > 128) {
+    message.textContent = t('errorPassword');
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    message.textContent = t('passwordMismatch');
+    return;
+  }
+  const submit = $('#resetConfirmSubmit');
+  submit.disabled = true;
+  try {
+    await api('/auth/password-reset/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ Token: state.resetToken, NewPassword: newPassword })
+    });
+    $('#resetConfirmForm').reset();
+    showAuth(t('passwordResetSuccess'));
+  } catch (error) {
+    message.textContent = error.message || t('passwordResetFailed');
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+function openPasswordDialog() {
+  $('#passwordForm').reset();
+  $('#passwordMessage').textContent = '';
+  $('#passwordDialog').showModal();
+}
+
+async function handlePasswordChangeSubmit(event) {
+  event.preventDefault();
+  const message = $('#passwordMessage');
+  message.textContent = '';
+  const currentPassword = $('#currentPasswordInput').value;
+  const newPassword = $('#newPasswordInput').value;
+  const confirmPassword = $('#confirmPasswordInput').value;
+  if (newPassword.length < 15 || newPassword.length > 128) {
+    message.textContent = t('errorPassword');
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    message.textContent = t('passwordMismatch');
+    return;
+  }
+  const submit = $('#passwordSubmit');
+  submit.disabled = true;
+  try {
+    await api('/auth/password', {
+      method: 'POST',
+      body: JSON.stringify({ CurrentPassword: currentPassword, NewPassword: newPassword })
+    });
+    $('#passwordDialog').close();
+    clearSession();
+    showAuth(t('passwordChanged'));
+  } catch (error) {
+    message.textContent = error.message || t('requestFailed');
+  } finally {
+    submit.disabled = false;
+  }
 }
 
 function showApp() {
@@ -294,7 +416,8 @@ async function renderInvitationsPage() {
     }).join('') : `<p class="muted">${escapeHtml(t('noInvitations'))}</p>`;
 
     const linkPanel = state.invitationLink ? `<section class="invitation-link-panel"><h2>${escapeHtml(t('invitationLink'))}</h2><p>${escapeHtml(t('inviteCreated'))}</p><div class="inline-create"><input id="createdInvitationLink" type="url" readonly value="${escapeHtml(state.invitationLink)}" /><button class="button button-soft" type="button" data-copy-invitation="${state.invitationLinkId}">${escapeHtml(t('copy'))}</button></div></section>` : '';
-    page.innerHTML = `${pageHeading(t('manageInvitations'), t('invitationsSubtitle'))}<section class="section-block invitation-create-card"><form id="createInvitationForm" class="invitation-form"><label class="field"><span>${escapeHtml(t('inviteEmailOptional'))}</span><input name="email" type="email" maxlength="254" /></label><label class="field"><span>${escapeHtml(t('expiry'))}</span><select name="expiresInHours"><option value="24">24 h</option><option value="72" selected>72 h</option><option value="168">7 ${escapeHtml(state.locale === 'pl' ? 'dni' : 'days')}</option></select></label><button class="button button-primary" type="submit">${escapeHtml(t('createInvitation'))}</button></form><p id="invitationError" class="form-message" role="status" aria-live="polite"></p></section>${linkPanel}<section class="section-block"><div class="section-title-row"><h2>${escapeHtml(t('manageInvitations'))}</h2></div><div class="task-list">${inviteRows}</div></section>`;
+    const adminResetPanel = state.adminResetLink ? `<section class="invitation-link-panel"><h2>${escapeHtml(t('resetLinkReady'))}</h2><p>${escapeHtml(t('resetLinkCreatedCopy'))}</p><div class="inline-create"><input id="createdAdminResetLink" type="url" readonly value="${escapeHtml(state.adminResetLink)}" /><button class="button button-soft" type="button" data-copy-admin-reset>${escapeHtml(t('copy'))}</button></div></section>` : '';
+    page.innerHTML = `${pageHeading(t('manageInvitations'), t('invitationsSubtitle'))}<section class="section-block invitation-create-card"><form id="createInvitationForm" class="invitation-form"><label class="field"><span>${escapeHtml(t('inviteEmailOptional'))}</span><input name="email" type="email" maxlength="254" /></label><label class="field"><span>${escapeHtml(t('expiry'))}</span><select name="expiresInHours"><option value="24">24 h</option><option value="72" selected>72 h</option><option value="168">7 ${escapeHtml(state.locale === 'pl' ? 'dni' : 'days')}</option></select></label><button class="button button-primary" type="submit">${escapeHtml(t('createInvitation'))}</button></form><p id="invitationError" class="form-message" role="status" aria-live="polite"></p></section>${linkPanel}<section class="section-block"><div class="section-title-row"><h2>${escapeHtml(t('manageInvitations'))}</h2></div><div class="task-list">${inviteRows}</div></section><section class="section-block invitation-create-card"><div class="section-title-row"><div><h2>${escapeHtml(t('adminPasswordResetTitle'))}</h2><p class="muted">${escapeHtml(t('adminPasswordResetSubtitle'))}</p></div></div><form id="adminResetForm" class="invitation-form"><label class="field"><span>${escapeHtml(t('userEmail'))}</span><input name="email" type="email" maxlength="254" required /></label><label class="field"><span>${escapeHtml(t('resetExpiry'))}</span><select name="expiresInHours"><option value="1">1 h</option><option value="6">6 h</option><option value="24" selected>24 h</option></select></label><button class="button button-soft" type="submit">${escapeHtml(t('createResetLink'))}</button></form><p id="adminResetError" class="form-message" role="status" aria-live="polite"></p></section>${adminResetPanel}`;
   } catch (error) {
     page.innerHTML = `${pageHeading(t('manageInvitations'), t('invitationsSubtitle'))}<p class="form-message">${escapeHtml(error.message || t('requestFailed'))}</p>`;
   }
@@ -337,6 +460,41 @@ async function revokeInvitation(id) {
     await renderInvitationsPage();
   } catch (error) {
     toast(error.message || t('requestFailed'));
+  }
+}
+
+async function createAdminPasswordReset(event) {
+  event.preventDefault();
+  const form = document.querySelector('#adminResetForm');
+  if (!form) return;
+  const message = $('#adminResetError');
+  message.textContent = '';
+  const email = String(form.elements.namedItem('email')?.value || '').trim();
+  const expiresInHours = Number(form.elements.namedItem('expiresInHours')?.value);
+  const submit = form.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  try {
+    const reset = await api('/admin/password-resets', {
+      method: 'POST',
+      body: JSON.stringify({ Email: email, ExpiresInHours: expiresInHours })
+    });
+    state.adminResetLink = new URL(`/#reset=${encodeURIComponent(reset.token)}`, location.origin).href;
+    await renderInvitationsPage();
+  } catch (error) {
+    message.textContent = error.message || t('requestFailed');
+    submit.disabled = false;
+  }
+}
+
+async function copyAdminResetLink() {
+  if (!state.adminResetLink) return;
+  try {
+    await navigator.clipboard.writeText(state.adminResetLink);
+    toast(t('copied'));
+  } catch {
+    const input = $('#createdAdminResetLink');
+    if (input) { input.focus(); input.select(); }
+    toast(state.adminResetLink);
   }
 }
 
@@ -923,7 +1081,14 @@ async function logout() {
 function bindEvents() {
   $('#authForm').addEventListener('submit', handleAuthSubmit);
   $('#inviteForm').addEventListener('submit', handleInvitationSubmit);
+  $('#forgotPasswordButton').addEventListener('click', showResetRequestForm);
+  $('#resetRequestForm').addEventListener('submit', handleResetRequestSubmit);
+  $('#resetConfirmForm').addEventListener('submit', handleResetConfirmSubmit);
   $('#returnToLogin').addEventListener('click', () => showAuth());
+  $('#returnFromResetRequest').addEventListener('click', () => showAuth());
+  $('#returnFromResetConfirm').addEventListener('click', () => showAuth());
+  $('#openPasswordModal').addEventListener('click', openPasswordDialog);
+  $('#passwordForm').addEventListener('submit', handlePasswordChangeSubmit);
   $('#authLanguage').addEventListener('change', event => setLocale(event.target.value));
   $('#languageSelect').addEventListener('change', event => setLocale(event.target.value));
   $('#authTheme').addEventListener('click', () => setTheme(state.theme === 'dark' ? 'light' : 'dark'));
@@ -960,11 +1125,13 @@ function bindEvents() {
     const revokeInvite = event.target.closest('[data-revoke-invitation]');
     if (revokeInvite) { revokeInvitation(Number(revokeInvite.dataset.revokeInvitation)); return; }
     const copyInvite = event.target.closest('[data-copy-invitation]');
-    if (copyInvite) copyInvitationLink(Number(copyInvite.dataset.copyInvitation));
+    if (copyInvite) { copyInvitationLink(Number(copyInvite.dataset.copyInvitation)); return; }
+    if (event.target.closest('[data-copy-admin-reset]')) copyAdminResetLink();
   });
   document.addEventListener('submit', event => {
     if (event.target.matches('[data-add-member]')) addMember(event);
     if (event.target.matches('#createInvitationForm')) createInvitation(event);
+    if (event.target.matches('#adminResetForm')) createAdminPasswordReset(event);
   });
   document.addEventListener('change', event => {
     const checkbox = event.target.closest('[data-subtask-toggle], [data-card-subtask], [data-detail-subtask]');
@@ -988,12 +1155,21 @@ function bindEvents() {
   });
 }
 
-async function showInvitationFromLink() {
-  const token = new URLSearchParams(location.hash.slice(1)).get('invite');
-  if (!token) return false;
-  history.replaceState(null, '', `${location.pathname}${location.search}`);
-  showInvitationForm(token);
-  return true;
+async function showAuthActionFromLink() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const inviteToken = params.get('invite');
+  if (inviteToken) {
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
+    showInvitationForm(inviteToken);
+    return true;
+  }
+  const resetToken = params.get('reset');
+  if (resetToken) {
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
+    showResetConfirmForm(resetToken);
+    return true;
+  }
+  return false;
 }
 
 async function init() {
@@ -1003,7 +1179,7 @@ async function init() {
   sessionStorage.removeItem(LEGACY_TOKEN_KEY);
   try {
     await refreshCsrfToken();
-    if (await showInvitationFromLink()) return;
+    if (await showAuthActionFromLink()) return;
     state.user = await api('/auth/session');
     showApp();
   } catch {

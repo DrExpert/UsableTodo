@@ -12,6 +12,7 @@ public sealed class TodoDb(DbContextOptions<TodoDb> options) : DbContext(options
     public DbSet<Todo> Todos => Set<Todo>();
     public DbSet<User> Users => Set<User>();
     public DbSet<UserInvitation> UserInvitations => Set<UserInvitation>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<TodoGroup> TodoGroups => Set<TodoGroup>();
     public DbSet<TodoGroupMember> TodoGroupMembers => Set<TodoGroupMember>();
     public DbSet<TodoSubtask> TodoSubtasks => Set<TodoSubtask>();
@@ -58,6 +59,31 @@ public sealed class TodoDb(DbContextOptions<TodoDb> options) : DbContext(options
             entity.HasOne(invitation => invitation.CreatedByUser)
                 .WithMany()
                 .HasForeignKey(invitation => invitation.CreatedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PasswordResetToken>(entity =>
+        {
+            entity.HasKey(reset => reset.Id);
+            entity.Property(reset => reset.TokenHash)
+                .HasMaxLength(64)
+                .IsRequired();
+            entity.HasIndex(reset => reset.TokenHash)
+                .IsUnique();
+            entity.HasIndex(reset => new
+            {
+                reset.UserId,
+                reset.UsedAtUtc,
+                reset.RevokedAtUtc,
+                reset.ExpiresAtUtc
+            });
+            entity.HasOne(reset => reset.User)
+                .WithMany()
+                .HasForeignKey(reset => reset.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(reset => reset.CreatedByUser)
+                .WithMany()
+                .HasForeignKey(reset => reset.CreatedByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 

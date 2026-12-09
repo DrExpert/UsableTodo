@@ -56,11 +56,16 @@ public static class TodoApiServiceCollectionExtensions
                 "Email SMTP settings must either be omitted or configured completely and validly.")
             .ValidateOnStart();
         services.AddSingleton<InvitationEmailQueue>();
+        services.AddSingleton<PasswordResetEmailQueue>();
+        services.AddSingleton<IPasswordResetEmailQueue>(provider =>
+            provider.GetRequiredService<PasswordResetEmailQueue>());
         services.AddSingleton<IInvitationEmailQueue>(provider =>
             provider.GetRequiredService<InvitationEmailQueue>());
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddScoped<IInvitationService, InvitationService>();
+        services.AddScoped<IPasswordResetService, PasswordResetService>();
         services.AddHostedService<InvitationEmailWorker>();
+        services.AddHostedService<PasswordResetEmailWorker>();
         services.AddScoped<ITodoQueryService, TodoQueryService>();
         services.AddScoped<ITodoCommandService, TodoCommandService>();
         services.AddScoped<ITodoArchiveService, TodoArchiveService>();
