@@ -4,8 +4,15 @@ UsableTodo is a lightweight household task manager built around one idea: everyd
 
 The application includes a browser UI and a JSON API. The API is documented separately so another client can be built without depending on the included UI.
 
+## Screenshots
+
+| Overview (List) | Overview (Calendar) |
+|---|---|
+| ![Overview list view](docs/screenshots/overview-list.jpg) | ![Overview calendar view](docs/screenshots/overview-calendar.png) |
+
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [How data moves through the system](#how-data-moves-through-the-system)
 - [How tasks behave](#how-tasks-behave)
