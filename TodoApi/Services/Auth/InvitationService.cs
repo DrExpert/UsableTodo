@@ -69,8 +69,8 @@ public sealed class InvitationService(
 
     public async Task<IReadOnlyList<InvitationResponse>> GetRecentAsync()
     {
-        return await db.UserInvitations
-            .OrderByDescending(invitation => invitation.CreatedAtUtc)
+        var invitations = await db.UserInvitations
+            .OrderByDescending(invitation => invitation.Id)
             .Take(100)
             .Select(invitation => new InvitationResponse(
                 invitation.Id,
@@ -80,20 +80,28 @@ public sealed class InvitationService(
                 invitation.UsedAtUtc,
                 invitation.RevokedAtUtc))
             .ToListAsync();
+
+        return invitations
+            .OrderByDescending(invitation => invitation.CreatedAtUtc)
+            .ToList();
     }
 
     public async Task<bool> RevokeAsync(int invitationId)
     {
         var now = timeProvider.GetUtcNow();
-        var updated = await db.UserInvitations
-            .Where(invitation => invitation.Id == invitationId &&
-                                 invitation.UsedAtUtc == null &&
-                                 invitation.RevokedAtUtc == null &&
-                                 invitation.ExpiresAtUtc > now)
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(invitation => invitation.RevokedAtUtc, now));
+        var invitation = await db.UserInvitations
+            .SingleOrDefaultAsync(candidate => candidate.Id == invitationId);
+        if (invitation is null ||
+            invitation.UsedAtUtc is not null ||
+            invitation.RevokedAtUtc is not null ||
+            invitation.ExpiresAtUtc <= now)
+        {
+            return false;
+        }
 
-        return updated == 1;
+        invitation.RevokedAtUtc = now;
+        await db.SaveChangesAsync();
+        return true;
     }
 
     public async Task<AcceptInvitationResult> AcceptAsync(AcceptInvitationRequest request)

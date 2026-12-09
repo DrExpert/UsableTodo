@@ -17,6 +17,8 @@ const state = {
   theme: localStorage.getItem('todoapi_theme') || 'light',
   invitationToken: null,
   invitationLink: null,
+  invitationLinkId: null,
+  invitationLinks: {},
   invitations: [],
   view: 'dashboard',
   groupId: null,
@@ -274,10 +276,12 @@ async function renderInvitationsPage() {
       const status = invitation.usedAtUtc ? t('invitationUsed') :
         invitation.revokedAtUtc ? t('invitationRevoked') :
           active ? t('invitationActive') : t('invitationExpired');
-      return `<article class="task-card"><div class="task-card-main"><strong>${escapeHtml(invitation.email || t('inviteEmailOptional'))}</strong><p class="muted">${escapeHtml(t('invitationStatus'))}: ${escapeHtml(status)} · ${escapeHtml(t('invitationExpires'))}: ${escapeHtml(new Date(invitation.expiresAtUtc).toLocaleString())}</p></div>${active ? `<button class="button button-ghost" type="button" data-revoke-invitation="${invitation.id}">${escapeHtml(t('revokeInvitation'))}</button>` : ''}</article>`;
+      const copyButton = state.invitationLinks[invitation.id]
+        ? `<button class="button button-soft" type="button" data-copy-invitation="${invitation.id}">${escapeHtml(t('copy'))}</button>` : '';
+      return `<article class="invitation-card"><div class="invitation-card-main"><strong>${escapeHtml(invitation.email || t('inviteEmailOptional'))}</strong><p>${escapeHtml(t('invitationStatus'))}: ${escapeHtml(status)}</p><p>${escapeHtml(t('invitationExpires'))}: ${escapeHtml(new Date(invitation.expiresAtUtc).toLocaleString())}</p></div><div class="invitation-card-actions">${copyButton}${active ? `<button class="button button-ghost" type="button" data-revoke-invitation="${invitation.id}">${escapeHtml(t('revokeInvitation'))}</button>` : ''}</div></article>`;
     }).join('') : `<p class="muted">${escapeHtml(t('noInvitations'))}</p>`;
 
-    const linkPanel = state.invitationLink ? `<section class="section-block"><h2>${escapeHtml(t('invitationLink'))}</h2><p class="muted">${escapeHtml(t('inviteCreated'))}</p><div class="inline-create"><input id="createdInvitationLink" type="url" readonly value="${escapeHtml(state.invitationLink)}" aria-label="${escapeHtml(t('invitationLink'))}" /><button class="button button-soft" type="button" data-copy-invitation>${escapeHtml(t('copy'))}</button></div></section>` : '';
+    const linkPanel = state.invitationLink ? `<section class="invitation-link-panel"><h2>${escapeHtml(t('invitationLink'))}</h2><p>${escapeHtml(t('inviteCreated'))}</p><div class="inline-create"><input id="createdInvitationLink" type="url" readonly value="${escapeHtml(state.invitationLink)}" /><button class="button button-soft" type="button" data-copy-invitation="${state.invitationLinkId}">${escapeHtml(t('copy'))}</button></div></section>` : '';
     page.innerHTML = `${pageHeading(t('manageInvitations'), t('invitationsSubtitle'))}<section class="section-block"><form id="createInvitationForm" class="task-form-grid"><label class="field"><span>${escapeHtml(t('inviteEmailOptional'))}</span><input name="email" type="email" maxlength="254" /></label><label class="field"><span>${escapeHtml(t('expiry'))}</span><select name="expiresInHours"><option value="24">24 h</option><option value="72" selected>72 h</option><option value="168">7 ${escapeHtml(state.locale === 'pl' ? 'dni' : 'days')}</option></select></label><div class="field"><span>&nbsp;</span><button class="button button-primary" type="submit">${escapeHtml(t('createInvitation'))}</button></div></form><p id="invitationError" class="form-message" role="status" aria-live="polite"></p></section>${linkPanel}<section class="section-block"><div class="section-title-row"><h2>${escapeHtml(t('manageInvitations'))}</h2></div><div class="task-list">${inviteRows}</div></section>`;
   } catch (error) {
     page.innerHTML = `${pageHeading(t('manageInvitations'), t('invitationsSubtitle'))}<p class="form-message">${escapeHtml(error.message || t('requestFailed'))}</p>`;
@@ -286,12 +290,12 @@ async function renderInvitationsPage() {
 
 async function createInvitation(event) {
   event.preventDefault();
-  const form = event.currentTarget;
+  const form = document.querySelector('#createInvitationForm');
+  if (!form) return;
   const message = $('#invitationError');
   message.textContent = '';
-  const formData = new FormData(form);
-  const email = String(formData.get('email') || '').trim();
-  const expiresInHours = Number(formData.get('expiresInHours'));
+  const email = String(form.elements.namedItem('email')?.value || '').trim();
+  const expiresInHours = Number(form.elements.namedItem('expiresInHours')?.value);
   const submit = form.querySelector('button[type="submit"]');
   submit.disabled = true;
   try {
@@ -300,6 +304,8 @@ async function createInvitation(event) {
       body: JSON.stringify({ Email: email || null, ExpiresInHours: expiresInHours })
     });
     state.invitationLink = new URL(`/#invite=${encodeURIComponent(invitation.token)}`, location.origin).href;
+    state.invitationLinkId = invitation.id;
+    state.invitationLinks[invitation.id] = state.invitationLink;
     await renderInvitationsPage();
   } catch (error) {
     message.textContent = error.message || t('requestFailed');
@@ -311,18 +317,22 @@ async function revokeInvitation(id) {
   if (!window.confirm(`${t('revokeInvitation')}?`)) return;
   try {
     await api(`/admin/invitations/${id}`, { method: 'DELETE' });
-    state.invitationLink = null;
+    delete state.invitationLinks[id];
+    if (state.invitationLinkId === id) {
+      state.invitationLink = null;
+      state.invitationLinkId = null;
+    }
     await renderInvitationsPage();
   } catch (error) {
     toast(error.message || t('requestFailed'));
   }
 }
 
-async function copyInvitationLink() {
-  const input = $('#createdInvitationLink');
-  if (!input) return;
+async function copyInvitationLink(id = state.invitationLinkId) {
+  const link = state.invitationLinks[id];
+  if (!link) return;
   try {
-    await navigator.clipboard.writeText(input.value);
+    await navigator.clipboard.writeText(link);
     toast(t('copied'));
   } catch {
     input.focus();
@@ -844,7 +854,8 @@ function bindEvents() {
     if (groupDetails) showGroupDetails(Number(groupDetails.dataset.groupDetails));
     const revokeInvite = event.target.closest('[data-revoke-invitation]');
     if (revokeInvite) { revokeInvitation(Number(revokeInvite.dataset.revokeInvitation)); return; }
-    if (event.target.closest('[data-copy-invitation]')) copyInvitationLink();
+    const copyInvite = event.target.closest('[data-copy-invitation]');
+    if (copyInvite) copyInvitationLink(Number(copyInvite.dataset.copyInvitation));
   });
   document.addEventListener('submit', event => {
     if (event.target.matches('[data-add-member]')) addMember(event);

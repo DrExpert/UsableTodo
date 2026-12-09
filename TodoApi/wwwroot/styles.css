@@ -117,13 +117,26 @@ button { cursor: pointer; }
 .text-button { padding: 6px 0; border: 0; background: transparent; color: var(--accent-strong); font-size: 11px; font-weight: 700; }
 .text-button:hover { text-decoration: underline; }
 .task-list { display: grid; gap: 9px; }
+.invitation-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+.invitation-card-main { min-width: 0; }
+.invitation-card-main strong { display: block; overflow-wrap: anywhere; color: var(--ink); font-size: 15px; line-height: 1.4; }
+.invitation-card-main p { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.invitation-card-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.invitation-link-panel { margin: 0 0 28px; padding: 19px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-soft); }
+.invitation-link-panel h2 { margin: 0; font: 700 16px/1.35 'Manrope', sans-serif; }
+.invitation-link-panel > p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.task-list { gap: 14px; }
+.task-card { padding-top: 21px; padding-bottom: 20px; border-left-width: 5px; }
+.task-title { font-size: 16px; }
+.task-description { font-size: 13px; line-height: 1.6; -webkit-line-clamp: 3; }
+.task-meta { font-size: 12px; margin-top: 12px; }
 .task-card { --group-hue: 255; position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 15px 15px 14px 16px; border: 1px solid var(--line); border-left: 3px solid hsl(var(--group-hue) 58% 53%); border-radius: 13px; background: var(--surface); cursor: pointer; transition: box-shadow .15s, transform .15s, border-color .15s; }
 .task-card:hover { box-shadow: 0 6px 20px rgba(32, 45, 70, .07); transform: translateY(-1px); }
 .task-card.is-overdue { border-left-color: var(--rose-ink); }
 .task-card.is-completed { opacity: .7; }
 .task-check { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
 .task-main { min-width: 0; }
-.task-title { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; font-size: 13px; font-weight: 700; line-height: 1.45; }
+.task-title { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; font-size: 15px; font-weight: 700; line-height: 1.45; }
 .task-title:hover { color: var(--accent-strong); }
 .is-completed .task-title { text-decoration: line-through; color: var(--muted); }
 .task-description { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -247,6 +260,9 @@ button { cursor: pointer; }
   .page-content { padding: 30px 20px 55px; }
 }
 @media (max-width: 560px) {
+  .invitation-card { align-items: flex-start; flex-direction: column; gap: 12px; padding: 14px; }
+  .invitation-card-actions { width: 100%; }
+  .invitation-card-actions .button { flex: 1; }
   .topbar { gap: 8px; }
   .breadcrumbs { font-size: 10px; gap: 5px; }
   .button-add { width: 38px; min-width: 38px; padding: 0; font-size: 0; }

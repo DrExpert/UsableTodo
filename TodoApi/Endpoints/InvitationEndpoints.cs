@@ -10,8 +10,7 @@ public static class InvitationEndpoints
     public static IEndpointRouteBuilder MapInvitationEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var invitations = endpoints.MapGroup("/admin/invitations")
-            .RequireAuthorization("AdminOnly")
-            .RequireRateLimiting("auth");
+            .RequireAuthorization("AdminOnly");
 
         invitations.MapGet("/", GetInvitations);
         invitations.MapPost("/", CreateInvitation);
